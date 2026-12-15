@@ -1,0 +1,4 @@
+# The blog moved from /articles to /blogs. Keep the old URLs alive so any
+# existing link or indexed page follows through instead of 404ing.
+/articles /blogs 301
+/articles/* /blogs/:splat 301

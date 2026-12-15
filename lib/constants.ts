@@ -1,5 +1,7 @@
-/* Set NEXT_PUBLIC_SITE_URL in the deploy environment. */
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sanjeev-malik.vercel.app";
+/* The live address, used for social previews, the sitemap and robots.txt.
+ * Change it here (or set NEXT_PUBLIC_SITE_URL at build time) when the site
+ * moves to its own domain. */
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sanjeev-malik.starkdipanshu456.workers.dev";
 
 /* Every outbound link and book fact lives here, so a price, a retailer or a
    phone number changes in one place instead of in every component. */

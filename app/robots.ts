@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/constants";
 
+// Written once at build time: the site is a static export.
+export const dynamic = "force-static";
 
 export default function robots(): MetadataRoute.Robots {
     return {

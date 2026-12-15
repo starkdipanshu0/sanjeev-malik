@@ -1,0 +1,11 @@
+// Static site on Cloudflare Workers. Build with `npm run build` (writes ./out),
+// then publish with `wrangler deploy`.
+{
+  "name": "sanjeev-malik",
+  "compatibility_date": "2026-12-15",
+  "assets": {
+    "directory": "./out",
+    // Serve out/404.html, with a 404 status, for any path that has no page.
+    "not_found_handling": "404-page"
+  }
+}
