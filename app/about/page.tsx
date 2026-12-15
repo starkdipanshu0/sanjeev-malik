@@ -1,23 +1,23 @@
+import type { Metadata } from "next";
 import AboutHero from "@/components/about/AboutHero";
 import AboutDescription from "@/components/about/AboutDescription";
-import KeyAchievements from "@/components/about/KeyAchievements";
 import Visions from "@/components/about/Visions";
-import NewsletterSection from "@/components/NewsletterSection";
-import type { Metadata } from "next";
+import AboutMilestones from "@/components/about/AboutMilestones";
 
 export const metadata: Metadata = {
-    title: "About Sanjeev Malik | The Graphene Mentality",
-    description: "Learn about Lt. Col. Sanjeev Malik, a soldier, corporate strategist, and author of The Graphene Mentality.",
+    title: "About",
+    description:
+        "Lt Col (Dr) Sanjeev Malik: Indian Army Medical Corps doctor, Special Forces veteran, gold medallist for India at the World Medical and Health Games, and author of The Graphene Mentality.",
+    alternates: { canonical: "/about" },
 };
 
 export default function AboutPage() {
     return (
-        <main className="min-h-screen bg-background">
+        <>
             <AboutHero />
             <AboutDescription />
-            <KeyAchievements />
             <Visions />
-            <NewsletterSection />
-        </main>
+            <AboutMilestones />
+        </>
     );
 }

@@ -1,242 +1,129 @@
-"use client";
-
-import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import { Play, FileImage, ChevronLeft, ChevronRight, Layers, ExternalLink } from "lucide-react";
-import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { VideoClip } from "./VideoClip";
 
-type MediaType = "image" | "video";
+type Media =
+    | {
+          kind: "photo";
+          src: string;
+          alt: string;
+          /** Crop point inside the shared 3:2 frame, as a Tailwind object-position class. */
+          focus?: string;
+      }
+    | { kind: "video"; src: string; poster: string; label: string };
 
-interface MediaItem {
-    type: MediaType;
-    src: string;
-    thumbnail?: string; // For videos
-    isYoutube?: boolean;
-}
+type Honour = { when?: string; title: string; text: string; media: Media };
 
-interface AchievementEntry {
-    media: MediaItem[];
-    title: string;
-    description: string;
-    date?: string;
-}
-
-const galleryItems: AchievementEntry[] = [
+/* Newest first. Entries without a known date stay undated rather than get a
+ * guessed year. The newest is shown large; the rest share one row.
+ *
+ * Every picture sits in the same 3:2 frame so the row lines up. The crop
+ * points keep what matters in each: the book changing hands, the three faces
+ * and the plaque in the Hooda photo (a portrait, so it loses the legs), and
+ * both people and the on-screen question in the KBC clip. */
+const HONOURS: Honour[] = [
     {
-        media: [
-            { type: "image", src: "/achievements/IMG_7069.JPEG" },
-            { type: "image", src: "/achievements/IMG_7070.JPEG" }
-        ],
-        title: "New Delhi World Book Fair 2026",
-        description: "Honored and appreciated by the Chief Army Officer at the New Delhi World Book Fair 2026. A moment of pride sharing 'The Graphene Mentality' with the armed forces leadership.",
-        date: "2026"
+        when: "January 2026",
+        title: "New Delhi World Book Fair",
+        text: "Presented The Graphene Mentality to the Chief of the Army Staff at the fair.",
+        media: {
+            kind: "photo",
+            src: "/achievements/IMG_7070.JPEG",
+            alt: "Sanjeev Malik presenting a copy of The Graphene Mentality to the Chief of the Army Staff on stage at the New Delhi World Book Fair",
+        },
     },
     {
-        media: [
-            { type: "image", src: "/achievements/WhatsApp Image 2026-01-20 at 11.03.47 AM.jpeg" }
-        ],
-        title: "National Recognition",
-        description: "Felicitated by COAS Gen Upender Dwivedi, PVSM, AVSM. A profound honor receiving recognition from the highest leadership of the Indian Army.",
-        date: "2025"
+        when: "2025",
+        title: "Felicitated by the Chief of the Army Staff",
+        text: "Honoured by General Upendra Dwivedi, PVSM, AVSM, Chief of the Army Staff.",
+        media: {
+            kind: "photo",
+            src: "/achievements/WhatsApp Image 2026-01-20 at 11.03.47 AM.jpeg",
+            alt: "Sanjeev Malik in uniform receiving a memento from the Chief of the Army Staff",
+        },
     },
     {
-        media: [
-            {
-                type: "video",
-                src: "/achievements/IMG_5471.MP4",
-                thumbnail: "" // No thumbnail available, will show generic play icon
-            }
-        ],
-        title: "Featured in Kaun Banega Crorepati",
-        description: "A proud moment of recognition where Lt. Col. Sanjeev Malik was featured as a subject of a question on India's biggest quiz show, Kaun Banega Crorepati (KBC), highlighting his historic achievements to the entire nation.",
-        date: "National TV"
+        title: "Felicitated by Shri Bhupinder Singh Hooda",
+        text: "Honoured by the former Chief Minister of Haryana, Sanjeev's home state.",
+        media: {
+            kind: "photo",
+            src: "/achievements/WhatsApp Image 2026-01-20 at 11.03.45 AM.jpeg",
+            alt: "Sanjeev Malik being presented with a plaque at a felicitation ceremony",
+            focus: "object-[50%_12%]",
+        },
+    },
+    {
+        title: "A question on Kaun Banega Crorepati",
+        text: "The quiz show asked its contestant to name the competition in whose 42nd edition Lt Col Sanjeev Malik won five gold medals.",
+        media: {
+            kind: "video",
+            src: "/achievements/IMG_5471.MP4",
+            poster: "/achievements/kbc-poster.jpg",
+            label: "Clip from Kaun Banega Crorepati showing the question about Lt Col Sanjeev Malik",
+        },
     },
 ];
 
+const Frame = ({ media, sizes }: { media: Media; sizes: string }) =>
+    media.kind === "photo" ? (
+        <div className="relative aspect-[3/2] overflow-hidden bg-paper/5">
+            <Image
+                src={media.src}
+                alt={media.alt}
+                fill
+                sizes={sizes}
+                className={cn("object-cover", media.focus ?? "object-center")}
+            />
+        </div>
+    ) : (
+        <VideoClip src={media.src} poster={media.poster} label={media.label} sizes={sizes} />
+    );
+
 const AchievementGallery = () => {
+    const [featured, ...rest] = HONOURS;
+
     return (
-        <section className="py-16 md:py-24 bg-zinc-950 text-white relative overflow-hidden">
-            {/* Background Texture */}
-            <div className="grain absolute inset-0 opacity-[0.05] pointer-events-none" />
+        <section aria-labelledby="honours-title" className="on-dark bg-graphite text-paper">
+            <div className="shell section-y">
+                <h2 id="honours-title" className="display title-section">
+                    Honours
+                </h2>
 
-            <div className="mx-auto w-full max-w-5xl px-6 md:px-12 relative z-10">
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="text-center mb-12 md:mb-16"
-                >
-                    <h2 className="font-serif text-3xl md:text-5xl font-bold mb-4 text-balance">
-                        Journey of <span className="text-primary">Excellence</span>
-                    </h2>
-                    <p className="text-zinc-400 max-w-2xl mx-auto text-lg">
-                        Each milestone holds a story of perseverance.
-                    </p>
-                </motion.div>
+                <article className="mt-12 grid gap-y-6 border-t border-paper/25 pt-10 lg:grid-cols-12 lg:items-center lg:gap-x-10">
+                    <div className="lg:col-span-7">
+                        <Frame media={featured.media} sizes="(min-width: 1024px) 44rem, 100vw" />
+                    </div>
+                    <div className="lg:col-span-5">
+                        {featured.when && <p className="ui text-[1.05rem] text-rose">{featured.when}</p>}
+                        <h3 className="headline mt-1 text-[2rem] leading-[1.05] md:text-[2.5rem]">{featured.title}</h3>
+                        <p className="mt-4 max-w-[28rem] text-[1.125rem] leading-relaxed text-paper/80">
+                            {featured.text}
+                        </p>
+                    </div>
+                </article>
 
-                {/* Single Column Vertical Stack */}
-                <div className="space-y-16 md:space-y-24">
-                    {galleryItems.map((item, index) => (
-                        <AchievementSection key={index} item={item} index={index} />
+                <ul className="mt-12 grid gap-x-6 gap-y-12 border-t border-paper/15 pt-10 md:grid-cols-3 lg:gap-x-10">
+                    {rest.map((honour) => (
+                        <li key={honour.title}>
+                            <Frame
+                                media={honour.media}
+                                sizes="(min-width: 1024px) 24rem, (min-width: 768px) 33vw, 100vw"
+                            />
+                            {/* Side by side, the date line keeps its height when there is no
+                                date, so the titles in the row start on the same line. Stacked
+                                on a phone there is no row to line up with, so it collapses. */}
+                            <p aria-hidden={!honour.when} className="ui mt-5 text-[1.05rem] text-rose md:min-h-[1.6rem]">
+                                {honour.when}
+                            </p>
+                            <h3 className="headline mt-1 text-[1.5rem] leading-[1.1] lg:text-[1.75rem]">
+                                {honour.title}
+                            </h3>
+                            <p className="mt-3 leading-relaxed text-paper/80">{honour.text}</p>
+                        </li>
                     ))}
-                </div>
+                </ul>
             </div>
         </section>
-    );
-};
-
-const AchievementSection = ({ item, index }: { item: AchievementEntry; index: number }) => {
-    const [currentSlide, setCurrentSlide] = useState(0);
-    const [isPlaying, setIsPlaying] = useState(false);
-    const hasMultiple = item.media.length > 1;
-
-    const nextSlide = () => {
-        setIsPlaying(false);
-        setCurrentSlide((prev) => (prev + 1) % item.media.length);
-    };
-    const prevSlide = () => {
-        setIsPlaying(false);
-        setCurrentSlide((prev) => (prev - 1 + item.media.length) % item.media.length);
-    };
-
-    const currentMedia = item.media[currentSlide];
-    const isVideo = currentMedia.type === "video";
-
-    return (
-        <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.7 }}
-            className="flex flex-col gap-8 md:gap-10"
-        >
-            {/* Header / Title Section */}
-            <div className="border-l-4 border-primary pl-6 py-2">
-                <div className="flex items-center gap-3 mb-2 text-primary text-sm font-bold tracking-widest uppercase">
-                    {item.date && <span>{item.date}</span>}
-                    {item.date && <span className="w-1 h-1 rounded-full bg-primary" />}
-                    <span>{isVideo ? "Video Highlight" : "Gallery"}</span>
-                </div>
-                <h3 className="text-3xl md:text-4xl font-serif font-bold text-white mb-2 text-balance">
-                    {item.title}
-                </h3>
-            </div>
-
-            {/* Media Viewer */}
-            <div className="relative w-full rounded-3xl overflow-hidden bg-zinc-900 border border-white/10 shadow-2xl aspect-video">
-                {/* Media Content */}
-                <div className="absolute inset-0 bg-black flex items-center justify-center">
-                    <AnimatePresence mode="wait">
-                        <motion.div
-                            key={currentSlide}
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            transition={{ duration: 0.4 }}
-                            className="relative w-full h-full"
-                        >
-                            {isVideo ? (
-                                <div className="relative w-full h-full group">
-                                    {!isPlaying ? (
-                                        // Video Thumbnail with Play Button
-                                        <div className="relative w-full h-full cursor-pointer" onClick={() => setIsPlaying(true)}>
-                                            {currentMedia.thumbnail ? (
-                                                <Image
-                                                    src={currentMedia.thumbnail}
-                                                    alt={item.title}
-                                                    fill
-                                                    className="object-cover opacity-80 group-hover:opacity-100 transition-opacity"
-                                                />
-                                            ) : (
-                                                // Fallback for local video without thumb
-                                                <div className="absolute inset-0 bg-zinc-800 flex items-center justify-center">
-                                                    <Play className="w-16 h-16 text-zinc-500" />
-                                                    <span className="absolute mt-24 text-sm text-zinc-400 font-medium">Click to Play Video</span>
-                                                </div>
-                                            )}
-                                            <div className="absolute inset-0 flex items-center justify-center">
-                                                <div className="w-20 h-20 bg-primary/20 backdrop-blur-sm rounded-full flex items-center justify-center border border-primary/40 group-hover:scale-110 transition-transform">
-                                                    <Play className="w-8 h-8 text-primary fill-primary ml-1" />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ) : (
-                                        // Active Player
-                                        <div className="w-full h-full bg-black">
-                                            {currentMedia.isYoutube ? (
-                                                <iframe
-                                                    src={currentMedia.src}
-                                                    title={item.title}
-                                                    className="w-full h-full"
-                                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                                    allowFullScreen
-                                                />
-                                            ) : (
-                                                <video
-                                                    src={currentMedia.src}
-                                                    controls
-                                                    autoPlay
-                                                    className="w-full h-full object-contain"
-                                                />
-                                            )}
-                                        </div>
-                                    )}
-                                </div>
-                            ) : (
-                                <div className="relative w-full h-full">
-                                    <div className="absolute inset-0 overflow-hidden">
-                                        <Image
-                                            src={currentMedia.src}
-                                            alt="background"
-                                            fill
-                                            className="object-cover blur-3xl opacity-30 scale-110"
-                                        />
-                                    </div>
-                                    <Image
-                                        src={currentMedia.src}
-                                        alt={item.title}
-                                        fill
-                                        className="object-contain relative z-10"
-                                    />
-                                </div>
-                            )}
-                        </motion.div>
-                    </AnimatePresence>
-                </div>
-
-                {/* Navigation Controls */}
-                {hasMultiple && (
-                    <>
-                        <button
-                            onClick={prevSlide}
-                            aria-label="Previous image"
-                            className="absolute left-4 top-1/2 -translate-y-1/2 z-20 size-10 inline-flex items-center justify-center bg-black/50 backdrop-blur-md rounded-full text-white transition-colors hover:bg-primary hover:text-on-primary-strong focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                        >
-                            <ChevronLeft size={24} />
-                        </button>
-                        <button
-                            onClick={nextSlide}
-                            aria-label="Next image"
-                            className="absolute right-4 top-1/2 -translate-y-1/2 z-20 size-10 inline-flex items-center justify-center bg-black/50 backdrop-blur-md rounded-full text-white transition-colors hover:bg-primary hover:text-on-primary-strong focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                        >
-                            <ChevronRight size={24} />
-                        </button>
-                        <div className="absolute top-4 right-4 z-20 px-3 py-1.5 bg-black/60 backdrop-blur-md rounded-full flex items-center gap-2 text-sm font-medium border border-white/10">
-                            <Layers size={14} className="text-primary" />
-                            <span>{currentSlide + 1} / {item.media.length}</span>
-                        </div>
-                    </>
-                )}
-            </div>
-
-            {/* Description Text */}
-            <div className="text-base md:text-lg text-zinc-300 leading-relaxed max-w-xl">
-                <p>{item.description}</p>
-            </div>
-
-            <div className="w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-        </motion.div>
     );
 };
 

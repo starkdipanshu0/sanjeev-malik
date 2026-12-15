@@ -1,78 +1,25 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { ArrowRight, Mail } from "lucide-react";
+import { SignupForm } from "@/components/SignupForm";
 
 const FreeChapterSignup = () => {
     return (
-        <section id="free-chapter" className="py-16 md:py-24 relative overflow-hidden bg-primary/5 border-y border-primary/10">
-            {/* Background Decor */}
-            <div className="absolute top-0 right-0 p-12 opacity-[0.05] pointer-events-none">
-                <Mail size={400} />
-            </div>
-
-            <div className="relative z-10 mx-auto w-full max-w-7xl px-6 md:px-12 flex flex-col lg:flex-row items-center gap-12">
-
-                {/* Text Content */}
-                <motion.div
-                    initial={{ opacity: 0, x: -30 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    className="flex-1 space-y-6 text-center lg:text-left"
-                >
-                    <h2 className="text-3xl md:text-5xl font-serif font-bold text-foreground text-balance">
-                        Experience the <br />
-                        <span className="text-primary">Transformation</span> First.
+        <section id="free-chapter" aria-labelledby="free-chapter-title" className="on-dark scroll-mt-20 bg-graphite text-paper">
+            <div className="shell grid gap-y-10 section-y lg:grid-cols-12 lg:gap-x-10">
+                <div className="lg:col-span-5">
+                    <h2 id="free-chapter-title" className="display title-section">
+                        Read chapter&nbsp;1 free
                     </h2>
-                    <p className="text-lg text-muted-foreground max-w-xl mx-auto lg:mx-0">
-                        Begin your journey with the first chapter of "The Graphene Mentality". Discover the core principles of resilience before you commit.
+                </div>
+                <div className="lg:col-span-7">
+                    <p className="max-w-[34rem] text-[1.25rem] leading-relaxed text-paper">
+                        Start with &ldquo;What is the Graphene Mentality?&rdquo; before you buy. It sets out the idea the rest
+                        of the book builds on.
                     </p>
-
-                    <ul className="space-y-3 pt-4 inline-block text-left">
-                        {[
-                            "Complimentary Chapter Access",
-                            "Exclusive 'Resilience Checklist'",
-                            "Weekly mindset strategies"
-                        ].map((item, i) => (
-                            <li key={i} className="flex items-center gap-3 text-sm font-medium text-foreground/80">
-                                <div className="h-1.5 w-1.5 rounded-full bg-primary" />
-                                {item}
-                            </li>
-                        ))}
-                    </ul>
-                </motion.div>
-
-                {/* Interactve Form Card */}
-                <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.2 }}
-                    className="flex-1 w-full max-w-md bg-background border border-border p-8 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 relative"
-                >
-                    {/* Floating Badge Removed */}
-
-                    <div className="space-y-4">
-                        <div className="space-y-2">
-                            <label htmlFor="email" className="text-sm font-medium ml-1">Email Address</label>
-                            <Input
-                                id="email"
-                                type="email"
-                                placeholder="name@example.com"
-                                className="h-12 bg-secondary/50 border-input focus-visible:ring-primary"
-                            />
-                        </div>
-                        <Button size="lg" className="w-full group">
-                            Send Me Chapter 1
-                            <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
-                        </Button>
-                        <p className="text-xs text-muted-foreground text-center pt-2">
-                            Join 10,000+ readers. Unsubscribe at any time.
-                        </p>
-                    </div>
-                </motion.div>
+                    <p className="mt-4 max-w-[34rem] leading-relaxed text-paper/70">
+                        You&rsquo;ll also get the weekly letter: one idea on focus, discipline or resilience. Unsubscribe from
+                        any letter.
+                    </p>
+                    <SignupForm kind="chapter" action="Send me chapter 1" onDark className="mt-8 max-w-[34rem]" />
+                </div>
             </div>
         </section>
     );

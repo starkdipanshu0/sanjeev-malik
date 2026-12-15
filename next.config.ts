@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Pin the project root. Without this Next infers it from a stray lockfile in
+  // the user's home folder, which also stops CSS changes from reloading.
+  turbopack: {
+    root: __dirname,
+  },
   images: {
     remotePatterns: [
       {

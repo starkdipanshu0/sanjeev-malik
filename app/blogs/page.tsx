@@ -1,49 +1,43 @@
+import type { Metadata } from "next";
 import { getAllArticles } from "@/lib/articles";
-import { BlogList } from "@/components/articles/BlogList";
-import { Sidebar } from "@/components/articles/Sidebar";
+import { SeriesList } from "@/components/articles/SeriesList";
+import { BuyPanel } from "@/components/BuyPanel";
 
-export const metadata = {
-    title: "Blogs | Sanjeev Malik",
-    description: "Insights on leadership, strategy, and the graphene mentality from Lt. Col. Sanjeev Malik.",
+export const metadata: Metadata = {
+    title: "Blog",
+    description:
+        "Essays by Lt Col Sanjeev Malik on focus, discipline and resilience: the ideas behind The Graphene Mentality, written as a series.",
+    alternates: { canonical: "/blogs" },
 };
 
 export default function BlogsPage() {
     const articles = getAllArticles();
 
     return (
-        <main className="min-h-screen bg-background pt-12 pb-20">
-            {/* Page Header. H1 was md:text-7xl - larger than the articles' own
-                H1 at md:text-5xl, so the index shouted louder than the content. */}
-            <div className="mx-auto w-full max-w-7xl px-6 md:px-12 mb-12 md:mb-16 text-center">
-                <h1 className="text-4xl md:text-5xl font-serif font-bold text-foreground mb-4 text-balance">
-                    My <span className="text-emphasis">Blogs</span>
-                </h1>
-                <p className="max-w-xl mx-auto text-ink-soft text-lg text-pretty">
-                    Exploring the intersection of military discipline, corporate strategy, and human potential.
-                </p>
-            </div>
-
-            <div className="mx-auto w-full max-w-7xl px-6 md:px-12">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
-
-                    {/* Posts - recessed chassis tray, matching the benefits grid */}
-                    <div className="lg:col-span-8 order-2 lg:order-1">
-                        <div className="rounded-3xl bg-transparent p-0 md:bg-chassis md:p-4 md:shadow-(--shadow-chassis)">
-                            <BlogList articles={articles} />
+        <>
+            <section aria-labelledby="blog-title">
+                <div className="shell page-top">
+                    <div className="grid gap-y-6 lg:grid-cols-12 lg:gap-x-10">
+                        <h1 id="blog-title" className="display title-page text-graphite lg:col-span-5">
+                            Blog
+                        </h1>
+                        <div className="max-w-[36rem] lg:col-span-7 lg:self-end">
+                            <p className="text-[1.25rem] leading-normal text-graphite md:text-[1.4rem]">
+                                Where the idea behind the book came from, what it is, and why it matters.
+                            </p>
+                            <p className="mt-4 text-lead">
+                                The posts build on each other, so they are listed in the order they were written and read best from the top.
+                            </p>
                         </div>
                     </div>
 
-                    {/* Sidebar. order-1 on mobile puts the newsletter and book CTA
-                        above the posts - it previously collapsed to the very bottom,
-                        below three full-height cards where the reader had gone. */}
-                    <aside className="lg:col-span-4 relative order-1 lg:order-2">
-                        <div className="lg:sticky lg:top-32">
-                            <Sidebar />
-                        </div>
-                    </aside>
-
+                    <div className="mt-8">
+                        <SeriesList articles={articles} full />
+                    </div>
                 </div>
-            </div>
-        </main>
+            </section>
+
+            <BuyPanel title="The book behind the blog" />
+        </>
     );
 }

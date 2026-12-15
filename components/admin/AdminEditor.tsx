@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { ContentBlock } from "@/lib/articles";
 import { ParagraphEditor, HeadingEditor, QuoteEditor, ImageEditor, ListEditor, DividerEditor } from "./BlockEditors";
 import Image from "next/image"; // For Preview
-import { ArticleCard } from "@/components/articles/ArticleCard"; // Maybe not needed for exact preview, but let's stick to inline preview logic
 
 export const AdminEditor = () => {
     // Article Metadata State
@@ -131,7 +130,7 @@ export const AdminEditor = () => {
                                 switch (block.type) {
                                     case 'paragraph': return <p key={index} dangerouslySetInnerHTML={{ __html: block.content }} className="text-lg md:text-xl leading-[1.85] text-foreground/85 mb-6 md:mb-7" />;
                                     case 'heading':
-                                        const H = `h${block.level}` as any;
+                                        const H = `h${block.level}` as "h2" | "h3";
                                         return <H key={index} className="font-serif font-bold mt-8 mb-4">{block.content}</H>;
                                     case 'quote': return <blockquote key={index} className="border-l-4 border-primary bg-secondary/10 p-6 rounded-r-lg italic my-8">&ldquo;{block.content}&rdquo;</blockquote>;
                                     case 'image': return (
@@ -292,7 +291,7 @@ export const AdminEditor = () => {
                                         <span className="font-serif">IMG</span> Image
                                     </Button>
                                     <Button variant="outline" className="justify-start gap-2" onClick={() => addBlock('quote')}>
-                                        <span className="font-serif">"</span> Quote
+                                        <span className="font-serif">&ldquo;</span> Quote
                                     </Button>
                                     <Button variant="outline" className="justify-start gap-2" onClick={() => addBlock('list')}>
                                         <List className="w-4 h-4" /> List

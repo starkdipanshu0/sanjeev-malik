@@ -1,36 +1,29 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getArticleBySlug, getOtherArticles, getAllArticles } from "@/lib/articles";
-import { ArrowLeft, ArrowRight, Clock, Calendar } from "lucide-react";
+import { formatArticleDate, getAllArticles, getArticleBySlug, type ContentBlock } from "@/lib/articles";
 import { ReadingProgressBar } from "@/components/articles/ReadingProgressBar";
-import { TableOfContents } from "@/components/articles/TableOfContents";
 import { ShareRow } from "@/components/articles/ShareRow";
-import { ArticleRail } from "@/components/articles/ArticleRail";
-import { Button } from "@/components/ui/button";
-import { AMAZON_PAPERBACK_URL } from "@/lib/constants";
+import { BuyPanel } from "@/components/BuyPanel";
+import { SITE_URL } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 
 interface PageProps {
     params: Promise<{ slug: string }>;
 }
 
-// Generate static params for all articles (good for SEO/Performance)
 export async function generateStaticParams() {
-    const articles = getAllArticles();
-    return articles.map((article) => ({
-        slug: article.slug,
-    }));
+    return getAllArticles().map((article) => ({ slug: article.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps) {
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
     const { slug } = await params;
     const article = getArticleBySlug(slug);
+    if (!article) return { title: "Post not found" };
 
-    if (!article) {
-        return { title: "Post Not Found" };
-    }
-
-    // Bare title only - the root layout's template appends the site suffix.
+    const date = formatArticleDate(article.date);
+    // Bare title only: the root layout's template appends the site name.
     return {
         title: article.title,
         description: article.excerpt,
@@ -40,7 +33,7 @@ export async function generateMetadata({ params }: PageProps) {
             title: article.title,
             description: article.excerpt,
             url: `/blogs/${article.slug}`,
-            publishedTime: article.date,
+            publishedTime: date.iso,
             authors: [article.author],
             images: [{ url: article.image, alt: article.title }],
         },
@@ -53,275 +46,268 @@ export async function generateMetadata({ params }: PageProps) {
     };
 }
 
+const headingId = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+const Hexagon = () => (
+    <svg aria-hidden viewBox="0 0 16 16" className="mt-[0.45em] size-[0.8em] shrink-0 text-beret">
+        <path d="M8 1.5 13.6 4.75v6.5L8 14.5 2.4 11.25v-6.5Z" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    </svg>
+);
+
+/* One renderer per block type. Paragraph and list HTML comes from our own
+ * article data (bold, links), never from readers. */
+const Block = ({ block }: { block: ContentBlock }) => {
+    switch (block.type) {
+        case "paragraph":
+            return <p dangerouslySetInnerHTML={{ __html: block.content }} />;
+        case "heading": {
+            const Tag = `h${block.level}` as "h2" | "h3";
+            return (
+                <Tag
+                    id={headingId(block.content)}
+                    className="headline mt-14 scroll-mt-28 text-[1.875rem] text-graphite md:text-[2.25rem]"
+                >
+                    {block.content}
+                </Tag>
+            );
+        }
+        case "quote":
+            return (
+                <blockquote className="my-12 border-l-2 border-beret pl-6 md:pl-8">
+                    <p className="text-[1.5rem] italic leading-snug text-graphite md:text-[1.875rem]">{block.content}</p>
+                </blockquote>
+            );
+        case "image":
+            // Diagrams: shown whole at their own proportions, never cropped.
+            return (
+                <figure className="my-12">
+                    <div className="border border-rule bg-[#fdfdfd] p-3 sm:p-5">
+                        <Image
+                            src={block.src}
+                            alt={block.alt}
+                            width={0}
+                            height={0}
+                            sizes="(min-width: 1024px) 44rem, 100vw"
+                            className="h-auto w-full"
+                        />
+                    </div>
+                    {block.caption && (
+                        <figcaption className="mt-3 text-[0.95rem] text-lead">{block.caption}</figcaption>
+                    )}
+                </figure>
+            );
+        case "list":
+            return block.style === "ordered" ? (
+                <ol className="space-y-4">
+                    {block.items.map((item, i) => (
+                        <li key={i} className="grid grid-cols-[1.75rem_1fr] gap-x-2">
+                            <span aria-hidden className="ui pt-[0.15em] text-[1.15em] leading-none text-beret">
+                                {i + 1}
+                            </span>
+                            <span dangerouslySetInnerHTML={{ __html: item }} />
+                        </li>
+                    ))}
+                </ol>
+            ) : (
+                <ul className="space-y-3">
+                    {block.items.map((item, i) => (
+                        <li key={i} className="flex gap-4">
+                            <Hexagon />
+                            <span dangerouslySetInnerHTML={{ __html: item }} />
+                        </li>
+                    ))}
+                </ul>
+            );
+        case "divider":
+            return (
+                <div aria-hidden className="my-14 flex justify-center gap-3 text-beret">
+                    <Hexagon />
+                    <Hexagon />
+                    <Hexagon />
+                </div>
+            );
+        default:
+            return null;
+    }
+};
+
 export default async function ArticlePage({ params }: PageProps) {
     const { slug } = await params;
     const article = getArticleBySlug(slug);
+    if (!article) notFound();
 
-    if (!article) {
-        notFound();
-    }
-
-    // The three posts are a deliberate sequence, so offer real prev/next.
-    // "Read Next" previously fed every other article, uncapped, into a
-    // 3-column grid - 2 cards leaving a permanent hole, growing to 9 later.
+    // The posts are a series, so position, previous and next are real.
     const all = getAllArticles();
     const position = all.findIndex((a) => a.id === article.id);
     const previous = position > 0 ? all[position - 1] : null;
     const next = position < all.length - 1 ? all[position + 1] : null;
-    const otherArticles = getOtherArticles(article.id).slice(0, 3);
-    // Glue short connector words (The, a, to, of, ...) to the following word so they
-    // don't strand at the end of a title line. Non-breaking space keeps phrases intact.
-    const displayTitle = article.title.replace(/(\s)(\S{1,3})\s/g, '$1$2 ');
+    const date = formatArticleDate(article.date);
+
+    const jsonLd = {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        headline: article.title,
+        description: article.excerpt,
+        datePublished: date.iso,
+        url: `${SITE_URL}/blogs/${article.slug}`,
+        image: article.image.startsWith("http") ? article.image : `${SITE_URL}${article.image}`,
+        author: { "@type": "Person", name: "Sanjeev Malik", url: `${SITE_URL}/about` },
+    };
 
     return (
-        <article className="min-h-screen bg-background pt-12 pb-20 relative">
-            <ReadingProgressBar />
+        <>
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+            <ReadingProgressBar targetId="article" />
 
-            <div className="mx-auto w-full max-w-7xl px-6 md:px-12">
-
-                {/* Hero */}
-                <header className="max-w-3xl mx-auto text-center">
-                    <Link href="/blogs" className="flex w-fit items-center gap-2 text-sm text-ink-soft hover:text-emphasis mb-8 transition-colors">
-                        <ArrowLeft className="w-4 h-4" /> Back to Blogs
-                    </Link>
-
-                    <h1 className="text-4xl md:text-5xl font-serif font-bold text-foreground leading-[1.1] tracking-tight text-balance mb-5">
-                        {displayTitle}
-                    </h1>
-
-                    <p className="text-lg md:text-xl text-muted-foreground font-reading leading-relaxed text-balance mb-8">
-                        {article.excerpt}
+            <article id="article">
+                <header className="shell pt-12 md:pt-16">
+                    <p className="ui text-[1.05rem] text-lead">
+                        <Link href="/blogs" className="link">
+                            Blog
+                        </Link>
                     </p>
 
-                    <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-sm text-muted-foreground">
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-secondary overflow-hidden relative">
-                                <Image src="/images/author.jpg" alt={article.author} fill className="object-cover" />
-                            </div>
-                            <span className="font-medium text-foreground">{article.author}</span>
+                    <h1 className="headline mt-6 max-w-[18ch] text-[2.75rem] leading-[0.98] text-graphite md:text-[4rem] xl:text-[4.75rem]">
+                        {article.title}
+                    </h1>
+
+                    <div className="mt-8 flex items-center gap-4">
+                        <Image
+                            src="/images/sanjeev-malik-avatar.jpg"
+                            alt=""
+                            width={56}
+                            height={56}
+                            className="size-14 rounded-full"
+                        />
+                        <div>
+                            <p className="ui text-[1.15rem] text-graphite">Lt Col Sanjeev Malik</p>
+                            <p className="text-[0.95rem] text-lead">
+                                <time dateTime={date.iso}>{date.label}</time>, {article.readTime}
+                            </p>
                         </div>
-                        <span className="w-px h-4 bg-border" />
-                        <span className="flex items-center gap-2"><Calendar className="w-4 h-4" /> {article.date}</span>
-                        <span className="w-px h-4 bg-border" />
-                        <span className="flex items-center gap-2"><Clock className="w-4 h-4" /> {article.readTime}</span>
                     </div>
                 </header>
 
-                {/* Cover Image - full container width. At max-w-3xl it was only
-                    768px on a wide screen, which is most of why the page read narrow. */}
-                <div className="w-full">
-                    <div className="relative w-full aspect-[21/9] rounded-2xl overflow-hidden my-12 md:my-16 shadow-(--shadow-plate-featured)">
-                        <Image
-                            src={article.image}
-                            alt={article.title}
-                            fill
-                            className="object-cover"
-                            priority
-                        />
-                    </div>
-                </div>
-
-                {/* Body - max-w-3xl is ~77 characters at 20px Lora. Leaves 208px
-                    of margin each side inside the 1184px content box, which is
-                    exactly what ArticleRail is sized to occupy. */}
-                <div className="relative max-w-3xl mx-auto">
-
-                    <ArticleRail blocks={article.content} title={article.title} slug={article.slug} />
-
-                    {/* Mobile / tablet contents. The TOC was xl-only, so every phone
-                        reader got no in-article navigation. TableOfContents returns
-                        null below 2 headings, so this collapses away on short posts. */}
-                    <details className="xl:hidden plate group mb-8 rounded-2xl px-5 py-4 [&:not(:has(nav))]:hidden">
-                        <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-bold uppercase tracking-[0.15em] text-ink-soft outline-none focus-visible:ring-2 focus-visible:ring-primary/60 rounded">
-                            On this page
-                            <ArrowRight className="h-4 w-4 transition-transform duration-300 group-open:rotate-90 motion-reduce:transition-none" />
-                        </summary>
-                        <div className="pt-4">
-                            <TableOfContents blocks={article.content} />
+                <div className="shell mt-8 pb-20 md:mt-10 md:pb-28">
+                    <div className="grid border-t border-graphite pt-8 md:pt-10 lg:grid-cols-12 lg:gap-x-10">
+                        {/* The series, kept in view beside the text on wide screens. */}
+                        <div className="hidden lg:col-span-4 lg:block">
+                            <nav aria-labelledby="series-title" className="sticky top-28 max-w-[18rem]">
+                                <h2 id="series-title" className="ui text-[1.05rem] text-lead">
+                                    In this series
+                                </h2>
+                                <ol className="mt-4 border-t border-rule">
+                                    {all.map((a) => {
+                                        const current = a.id === article.id;
+                                        return (
+                                            <li key={a.id} className="border-b border-rule">
+                                                <Link
+                                                    href={`/blogs/${a.slug}`}
+                                                    aria-current={current ? "page" : undefined}
+                                                    className={cn(
+                                                        "group -ml-4 block border-l-2 py-3 pl-4 transition-colors",
+                                                        current ? "border-beret" : "border-transparent hover:border-rule"
+                                                    )}
+                                                >
+                                                    <span
+                                                        className={cn(
+                                                            "headline block text-[1.2rem] leading-tight",
+                                                            current ? "text-beret" : "text-graphite group-hover:text-beret"
+                                                        )}
+                                                    >
+                                                        {a.title}
+                                                    </span>
+                                                </Link>
+                                            </li>
+                                        );
+                                    })}
+                                </ol>
+                            </nav>
                         </div>
-                    </details>
 
-                    <div className="article-body font-reading">
-                        {article.content.map((block, index) => {
-                            switch (block.type) {
-                                case 'paragraph':
-                                    return (
-                                        <p
-                                            key={index}
-                                            dangerouslySetInnerHTML={{ __html: block.content }}
-                                            className="text-lg md:text-xl leading-[1.85] text-foreground/85 mb-6 md:mb-7"
-                                        />
-                                    );
-                                case 'heading': {
-                                    const HeadingTag = `h${block.level}` as 'h2' | 'h3';
-                                    const id = block.content.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-                                    const headingClass = block.level === 2
-                                        ? "font-serif font-bold text-2xl md:text-3xl text-foreground mt-12 mb-4 scroll-mt-28"
-                                        : "font-serif font-bold text-xl md:text-2xl text-foreground mt-10 mb-3 scroll-mt-28";
-                                    return (
-                                        <HeadingTag key={index} id={id} className={headingClass}>
-                                            {block.content}
-                                        </HeadingTag>
-                                    );
-                                }
-                                case 'quote':
-                                    return (
-                                        // -mx-8 at lg+ breaks the quote past the measure so it reads
-                                        // as punctuation. Kept to 32px: the sticky rail occupies
-                                        // -208px to -48px, so this clears it by 16px.
-                                        <blockquote key={index} className="relative my-12 pl-8 border-l-2 border-primary lg:-mx-8 lg:pr-8">
-                                            <span aria-hidden className="absolute -top-6 left-4 text-7xl font-serif text-primary/15 leading-none select-none pointer-events-none">&ldquo;</span>
-                                            <p className="relative text-xl md:text-2xl font-serif font-medium text-foreground/90 leading-snug">
-                                                {block.content}
-                                            </p>
-                                        </blockquote>
-                                    );
-                                case 'image':
-                                    return (
-                                        <figure key={index} className="my-10">
-                                            <div className="relative w-full aspect-video rounded-xl overflow-hidden shadow-lg">
-                                                <Image
-                                                    src={block.src}
-                                                    alt={block.alt}
-                                                    fill
-                                                    className="object-cover"
-                                                />
-                                            </div>
-                                            {block.caption && (
-                                                <figcaption className="text-center text-sm text-muted-foreground mt-3 font-sans">
-                                                    {block.caption}
-                                                </figcaption>
-                                            )}
-                                        </figure>
-                                    );
-                                case 'list':
-                                    return block.style === 'ordered' ? (
-                                        <ol key={index} className="list-decimal pl-6 space-y-2 marker:text-emphasis text-lg md:text-xl leading-[1.85] text-foreground/85 my-6">
-                                            {block.items.map((it, i) => (
-                                                <li key={i} dangerouslySetInnerHTML={{ __html: it }} />
-                                            ))}
-                                        </ol>
+                        <div className="min-w-0 lg:col-span-7 lg:col-start-6">
+                            <div className="article-body max-w-[42rem] text-[1.1875rem] leading-[1.75] text-graphite/90 md:text-[1.25rem]">
+                                {article.content.map((block, i) => (
+                                    <Block key={i} block={block} />
+                                ))}
+                            </div>
+
+                            <div className="mt-16 max-w-[42rem] border-t border-rule pt-8">
+                                <ShareRow title={article.title} slug={article.slug} />
+                            </div>
+
+                            {/* Reading on is the main thing to do at the end of a post in a
+                                series, so the next post gets the full width and its opening
+                                line; going back is a quieter line under it. */}
+                            {(previous || next) && (
+                                <nav aria-label="More in this series" className="mt-12 max-w-[42rem] border-t border-graphite">
+                                    {next ? (
+                                        <Link
+                                            href={`/blogs/${next.slug}`}
+                                            className="group -mx-4 block px-4 py-8 transition-colors duration-150 hover:bg-sheet sm:-mx-6 sm:px-6"
+                                        >
+                                            <span className="ui block text-[1.05rem] text-lead">Next post</span>
+                                            <span className="headline mt-2 block text-[2rem] leading-[1.05] text-graphite transition-colors group-hover:text-beret md:text-[2.5rem]">
+                                                {next.title}
+                                            </span>
+                                            <span className="mt-3 line-clamp-2 block leading-relaxed text-lead">
+                                                {next.excerpt}
+                                            </span>
+                                            <span aria-hidden className="link ui mt-4 inline-block text-[1.05rem] text-graphite">
+                                                Read the next post
+                                            </span>
+                                        </Link>
                                     ) : (
-                                        <ul key={index} className="list-disc pl-6 space-y-2 marker:text-emphasis text-lg md:text-xl leading-[1.85] text-foreground/85 my-6">
-                                            {block.items.map((it, i) => (
-                                                <li key={i} dangerouslySetInnerHTML={{ __html: it }} />
-                                            ))}
-                                        </ul>
-                                    );
-                                case 'divider':
-                                    return (
-                                        <div key={index} className="flex items-center justify-center gap-2.5 my-14 text-primary/50" aria-hidden>
-                                            <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                                            <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                                            <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                                        </div>
-                                    );
-                                default:
-                                    return null;
-                            }
-                        })}
-                    </div>
-
-                    {/* End-of-article CTA. A reader who finishes a post previously
-                        got only the bio; this is the point of highest intent. */}
-                    <aside className="plate mt-16 flex flex-col items-center gap-6 rounded-2xl p-6 text-center sm:flex-row sm:p-8 sm:text-left">
-                        <div className="relative h-32 w-[86px] shrink-0 overflow-hidden rounded-r-lg shadow-(--shadow-plate)">
-                            <Image
-                                src="/images/book_cover_flat.jpg"
-                                alt=""
-                                fill
-                                sizes="86px"
-                                className="object-cover"
-                            />
-                        </div>
-                        <div className="flex-1">
-                            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-emphasis">
-                                From the book
-                            </p>
-                            <h2 className="mt-1 font-serif text-xl font-bold text-foreground text-balance md:text-2xl">
-                                The Graphene Mentality
-                            </h2>
-                            <p className="mt-2 text-sm leading-relaxed text-ink-soft text-pretty">
-                                Practical strategies to build focus, discipline, and mental resilience &mdash; in the age of distraction.
-                            </p>
-                        </div>
-                        <Button asChild className="shrink-0">
-                            <a href={AMAZON_PAPERBACK_URL} target="_blank" rel="noopener noreferrer">
-                                Grab Your Copy
-                                <ArrowRight className="h-4 w-4" />
-                            </a>
-                        </Button>
-                    </aside>
-
-                    <ShareRow title={article.title} slug={article.slug} />
-
-                    {/* Series navigation */}
-                    {(previous || next) && (
-                        <nav aria-label="Series navigation" className="mt-10 grid gap-4 sm:grid-cols-2">
-                            {previous ? (
-                                <Link href={`/blogs/${previous.slug}`} className="plate group rounded-2xl p-5 transition-[box-shadow] duration-300 hover:shadow-(--shadow-plate-pressed) outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
-                                    <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-ink-faint">
-                                        <ArrowLeft className="w-3.5 h-3.5" /> Previous
-                                    </span>
-                                    <span className="mt-2 block font-serif font-bold text-foreground leading-snug text-balance group-hover:text-emphasis transition-colors">
-                                        {previous.title}
-                                    </span>
-                                </Link>
-                            ) : <span className="hidden sm:block" />}
-                            {next && (
-                                <Link href={`/blogs/${next.slug}`} className="plate group rounded-2xl p-5 text-right transition-[box-shadow] duration-300 hover:shadow-(--shadow-plate-pressed) outline-none focus-visible:ring-2 focus-visible:ring-primary/60 sm:col-start-2">
-                                    <span className="flex items-center justify-end gap-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-ink-faint">
-                                        Next <ArrowRight className="w-3.5 h-3.5" />
-                                    </span>
-                                    <span className="mt-2 block font-serif font-bold text-foreground leading-snug text-balance group-hover:text-emphasis transition-colors">
-                                        {next.title}
-                                    </span>
-                                </Link>
+                                        <p className="py-8 text-lead">
+                                            This is the latest post in the series.{" "}
+                                            <Link href="/blogs" className="link text-graphite">
+                                                See all posts
+                                            </Link>
+                                        </p>
+                                    )}
+                                    {previous && (
+                                        <Link
+                                            href={`/blogs/${previous.slug}`}
+                                            className="group flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-rule py-5"
+                                        >
+                                            <span className="ui text-[0.95rem] text-lead">Previous post</span>
+                                            <span className="headline text-[1.25rem] leading-tight text-graphite transition-colors group-hover:text-beret">
+                                                {previous.title}
+                                            </span>
+                                        </Link>
+                                    )}
+                                </nav>
                             )}
-                        </nav>
-                    )}
 
-                    {/* Author Bio */}
-                    <div className="mt-12">
-                        <div className="flex flex-col sm:flex-row gap-5 sm:gap-6 items-start p-6 md:p-8 rounded-2xl bg-secondary border border-border/50">
-                            <div className="w-16 h-16 rounded-full overflow-hidden relative shrink-0">
-                                <Image src="/images/author.jpg" alt={article.author} fill className="object-cover" />
-                            </div>
-                            <div>
-                                <p className="text-xs font-bold tracking-[0.2em] uppercase text-emphasis mb-1">Written by</p>
-                                <h3 className="font-serif text-xl font-bold text-foreground mb-2 text-balance">{article.author}</h3>
-                                <p className="text-muted-foreground text-sm leading-relaxed mb-4">
-                                    Indian Army doctor, Special Forces veteran, and record-setting endurance athlete. Author of <span className="text-foreground font-medium">The Graphene Mentality</span> — a practical guide to building focus, discipline, and resilience.
-                                </p>
-                                <Link href="/book" className="inline-flex items-center gap-2 text-sm font-bold text-emphasis hover:gap-3 transition-all">
-                                    Explore the Book <ArrowRight className="w-4 h-4" />
-                                </Link>
-                            </div>
+                            <section
+                                aria-label="About the author"
+                                className="mt-12 grid max-w-[42rem] grid-cols-[4.5rem_1fr] gap-x-5 border-t border-rule pt-8 sm:grid-cols-[5.5rem_1fr]"
+                            >
+                                <Image
+                                    src="/images/sanjeev-malik-avatar.jpg"
+                                    alt="Lt Col Sanjeev Malik in uniform"
+                                    width={88}
+                                    height={88}
+                                    className="size-[4.5rem] rounded-full sm:size-[5.5rem]"
+                                />
+                                <div>
+                                    <p className="headline text-[1.5rem] text-graphite">Lt Col Sanjeev Malik</p>
+                                    <p className="mt-2 text-lead">
+                                        An Army Medical Corps doctor who has served with the Special Forces and won
+                                        gold for India at the World Medical and Health Games. He wrote{" "}
+                                        <em>The Graphene Mentality</em> to set out the method behind it.
+                                    </p>
+                                    <Link href="/about" className="link ui mt-3 inline-block text-[1.05rem]">
+                                        More about Sanjeev
+                                    </Link>
+                                </div>
+                            </section>
                         </div>
                     </div>
                 </div>
+            </article>
 
-                {/* Read Next */}
-                {otherArticles.length > 0 && (
-                    <section className="max-w-5xl mx-auto mt-20 pt-12 border-t border-border/40">
-                        <h2 className="font-serif text-2xl md:text-3xl font-bold mb-8 text-center text-balance">Read Next</h2>
-                        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                            {otherArticles.map((other) => (
-                                <Link key={other.id} href={`/blogs/${other.slug}`} className="group block">
-                                    <div className="relative aspect-[3/2] rounded-xl overflow-hidden mb-4">
-                                        <Image src={other.image} alt={other.title} fill className="object-cover transition-transform duration-500 group-hover:scale-105" />
-                                    </div>
-                                    <h3 className="font-serif font-bold text-lg group-hover:text-emphasis transition-colors leading-snug mb-1 text-balance">
-                                        {other.title}
-                                    </h3>
-                                    <p className="text-xs text-muted-foreground">{other.readTime}</p>
-                                </Link>
-                            ))}
-                        </div>
-                    </section>
-                )}
-
-            </div>
-        </article>
+            <BuyPanel title="The book behind the blog" />
+        </>
     );
 }

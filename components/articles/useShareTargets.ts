@@ -1,15 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Linkedin, Twitter, Facebook } from "lucide-react";
 
-/* Shared by ShareRow (footer) and ArticleRail (sticky margin) so the URL
- * building lives in one place rather than being duplicated per call site. */
+/* Share links for one post. The URL is built in the browser so it is right on
+ * any host without configuring a base URL. */
 export const useShareTargets = (title: string, slug: string) => {
     const [url, setUrl] = useState("");
     const [copied, setCopied] = useState(false);
 
-    // Built client-side so it works on any host without a configured base URL.
     useEffect(() => {
         setUrl(`${window.location.origin}/blogs/${slug}`);
     }, [slug]);
@@ -24,21 +22,10 @@ export const useShareTargets = (title: string, slug: string) => {
     const encodedTitle = encodeURIComponent(title);
 
     const targets = [
-        {
-            name: "LinkedIn",
-            href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
-            Icon: Linkedin,
-        },
-        {
-            name: "X",
-            href: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`,
-            Icon: Twitter,
-        },
-        {
-            name: "Facebook",
-            href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
-            Icon: Facebook,
-        },
+        { name: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}` },
+        { name: "X", href: `https://x.com/intent/post?url=${encodedUrl}&text=${encodedTitle}` },
+        { name: "WhatsApp", href: `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}` },
+        { name: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}` },
     ];
 
     const copyLink = async () => {

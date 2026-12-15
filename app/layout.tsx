@@ -1,37 +1,40 @@
-import type { Metadata } from "next";
-import { Playfair_Display, Source_Sans_3, Lora } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Big_Shoulders, Literata } from "next/font/google";
 import "./globals.css";
 
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin"],
-});
-
-import { TopLayout } from "@/components/TopLayout";
+import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { SITE_URL } from "@/lib/constants";
 
-// ... existing code ...
-
-const sourceSans = Source_Sans_3({
-  variable: "--font-source-sans",
+// Condensed display face for headlines, echoing the cover's stencil lettering.
+const bigShoulders = Big_Shoulders({
+  variable: "--font-big-shoulders",
   subsets: ["latin"],
+  axes: ["opsz"],
+  display: "swap",
+  // Next has no metrics for this family, so it can't size a fallback;
+  // the CSS stacks fall back to Arial Narrow instead.
+  adjustFontFallback: false,
 });
 
-const lora = Lora({
-  variable: "--font-lora",
+// Text face built for long-form reading on screens.
+const literata = Literata({
+  variable: "--font-literata",
   subsets: ["latin"],
+  axes: ["opsz"],
+  style: ["normal", "italic"],
+  display: "swap",
 });
 
-// Set NEXT_PUBLIC_SITE_URL in the deploy environment. metadataBase is what
+// metadataBase (from NEXT_PUBLIC_SITE_URL) is what
 // lets Next resolve the relative OG image path to an absolute URL, which
 // social platforms require.
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sanjeev-malik.vercel.app";
 
 const description =
-  "Lt Col Sanjeev Malik - Indian Army doctor, Special Forces veteran and five-time gold medallist. Author of The Graphene Mentality, a practical guide to building focus, discipline and mental resilience.";
+  "Lt Col Sanjeev Malik - Indian Army doctor, Special Forces veteran and gold medallist for India. Author of The Graphene Mentality, a practical guide to building focus, discipline and mental resilience.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "The Graphene Mentality | Lt Col Sanjeev Malik",
     template: "%s | Lt Col Sanjeev Malik",
@@ -42,7 +45,7 @@ export const metadata: Metadata = {
     siteName: "The Graphene Mentality",
     title: "The Graphene Mentality | Lt Col Sanjeev Malik",
     description,
-    url: siteUrl,
+    url: SITE_URL,
     images: [{ url: "/images/book_cover_flat.jpg", width: 646, height: 1000, alt: "The Graphene Mentality book cover" }],
   },
   twitter: {
@@ -53,19 +56,26 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: "#f4f4f1",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        suppressHydrationWarning
-        className={`${playfair.variable} ${sourceSans.variable} ${lora.variable} antialiased font-sans flex flex-col min-h-screen`}
-      >
-        <TopLayout />
-        <main className="flex-1">
+    <html lang="en" className={`${bigShoulders.variable} ${literata.variable}`}>
+      <body suppressHydrationWarning className="antialiased flex flex-col min-h-screen">
+        <a
+          href="#main"
+          className="ui sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-sheet focus:px-4 focus:py-2 focus:text-graphite"
+        >
+          Skip to content
+        </a>
+        <Header />
+        <main id="main" className="flex-1">
           {children}
         </main>
         <Footer />

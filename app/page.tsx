@@ -1,21 +1,23 @@
-import HeroSection from "@/components/HeroSection";
-import AboutAuthorSection from "@/components/AboutAuthorSection";
-import BookBenefitsSection from "@/components/BookBenefitsSection";
-import BlogCarouselSection from "@/components/BlogCarouselSection";
-import NewsletterSection from "@/components/NewsletterSection";
-import ConnectSection from "@/components/ConnectSection";
-import BookCTASection from "@/components/BookCTASection";
+import HeroSection from "@/components/home/HeroSection";
+import OriginSection from "@/components/home/OriginSection";
+import MethodSection from "@/components/home/MethodSection";
+import AuthorSection from "@/components/home/AuthorSection";
+import PraiseSection from "@/components/home/PraiseSection";
+import WritingSection from "@/components/home/WritingSection";
+import SessionsSection from "@/components/home/SessionsSection";
+import { BuyPanel } from "@/components/BuyPanel";
 
 export default function Home() {
   return (
-    <div className="flex flex-col min-h-screen">
+    <>
       <HeroSection />
-      <AboutAuthorSection />
-      <BookBenefitsSection />
-      <BlogCarouselSection />
-      <BookCTASection />
-      <NewsletterSection />
-      <ConnectSection />
-    </div>
+      <OriginSection />
+      <MethodSection />
+      <AuthorSection />
+      <PraiseSection />
+      <WritingSection />
+      <BuyPanel id="get-the-book" />
+      <SessionsSection />
+    </>
   );
 }

@@ -3,13 +3,43 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ---------------------------------------------------------------------------
+   "Graphite" design tokens.
+
+   The book began with a graphite pencil, and graphite is stacked graphene, so
+   the site is drawn like a pencil diagram on paper. One accent only: the
+   maroon of the Para Special Forces beret.
+
+     paper     #F4F4F1  page
+     sheet     #FFFFFF  raised surfaces (forms, the book, cards)
+     graphite  #1D1F22  text, dark bands            14.99:1 on paper
+     lead      #575C63  secondary text              6.12:1 on paper
+     rule      #D6D8D3  hairlines
+     beret     #8C1D2F  the single accent           8.17:1 on paper, 9:1 under white
+     rose      #E07A8A  accent on graphite only     5.76:1 on graphite
+
+   The shadcn names (background, primary, muted...) are kept and mapped onto
+   this palette so components/ui and the admin editor keep working.
+   --------------------------------------------------------------------------- */
+
 @theme inline {
+  --font-display: var(--font-big-shoulders);
+  --font-sans: var(--font-literata);
+  --font-serif: var(--font-literata);
+  --font-reading: var(--font-literata);
+
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-graphite: var(--graphite);
+  --color-lead: var(--lead);
+  --color-rule: var(--rule);
+  --color-beret: var(--beret);
+  --color-beret-deep: var(--beret-deep);
+  --color-rose: var(--rose);
+  --color-shade: var(--shade);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-source-sans);
-  --font-serif: var(--font-playfair);
-  --font-reading: var(--font-lora);
-
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
@@ -27,297 +57,280 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-gold: var(--gold);
 
-  /* Machined surface palette (light sections) */
-  --color-plate-top: var(--plate-top);
-  --color-plate-bottom: var(--plate-bottom);
-  --color-plate-top-featured: var(--plate-top-featured);
-  --color-plate-bottom-featured: var(--plate-bottom-featured);
-  --color-bevel-light: var(--bevel-light);
-  --color-bevel-light-soft: var(--bevel-light-soft);
-  --color-bevel-shade: var(--bevel-shade);
-  --color-bevel-shade-deep: var(--bevel-shade-deep);
-  --color-well: var(--well);
-  --color-well-hover: var(--well-hover);
-  --color-chassis: var(--chassis);
-  --color-groove: var(--groove);
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
 
-  /* Warm ink ramp */
-  --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
-  --color-ink-faint: var(--ink-faint);
-
-  /* Accessible orange for text, and the safe on-primary colour */
-  --color-emphasis: var(--emphasis);
-  --color-emphasis-icon: var(--emphasis-icon);
-  --color-on-primary-strong: var(--on-primary-strong);
-
-  /* Warm elevation scale - neutral black reads as grey grime on sand */
-  --shadow-plate:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 0 rgb(120 80 40 / 0.1),
-    0 1px 2px -1px rgb(74 45 20 / 0.1), 0 4px 8px -3px rgb(74 45 20 / 0.14),
-    0 14px 28px -12px rgb(74 45 20 / 0.22);
-  --shadow-plate-featured:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 0 rgb(120 80 40 / 0.12),
-    0 1px 2px -1px rgb(74 45 20 / 0.12), 0 5px 10px -3px rgb(74 45 20 / 0.16),
-    0 22px 40px -16px rgb(74 45 20 / 0.3);
-  --shadow-plate-pressed:
-    inset 0 2px 5px -1px rgb(74 45 20 / 0.22), inset 0 -1px 0 0 rgb(255 255 255 / 0.9),
-    0 1px 0 0 rgb(255 255 255 / 0.65);
-  --shadow-well:
-    inset 0 0 0 1px rgb(74 45 20 / 0.1), inset 0 2px 4px 0 rgb(74 45 20 / 0.22),
-    inset 0 -1px 0 0 rgb(255 255 255 / 0.85), 0 1px 0 0 rgb(255 255 255 / 0.9);
-  --shadow-well-lit:
-    inset 0 0 0 1px hsl(24 80% 44%), inset 0 1px 0 0 rgb(255 240 220 / 0.8),
-    inset 0 -2px 3px 0 rgb(120 45 0 / 0.35), 0 2px 3px 0 rgb(120 60 15 / 0.3);
-  --shadow-well-hover:
-    inset 0 0 0 1px hsl(24 80% 44%), inset 0 1px 0 0 rgb(255 240 220 / 0.8),
-    inset 0 -2px 3px 0 rgb(120 45 0 / 0.35), 0 6px 12px -4px rgb(120 60 15 / 0.38);
-  --shadow-chassis:
-    inset 0 2px 5px -1px rgb(74 45 20 / 0.18), inset 0 -1px 0 0 rgb(255 255 255 / 0.7);
-  --shadow-key:
-    inset 0 1px 0 0 rgb(255 240 220 / 0.75), inset 0 -2px 3px 0 rgb(120 45 0 / 0.32),
-    0 2px 3px 0 rgb(120 60 15 / 0.28), 0 8px 16px -6px rgb(120 60 15 / 0.42);
-  --shadow-key-pressed:
-    inset 0 2px 5px 0 rgb(120 45 0 / 0.35), inset 0 -1px 0 0 rgb(255 240 220 / 0.35);
-
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
-
-  /* Sidebar mappings */
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-
-  /* Chart mappings */
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
+  /* The only elevation on the site: a book or a sheet of paper lying on a desk. */
+  --shadow-sheet: 0 1px 0 0 rgb(29 31 34 / 0.06), 0 2px 6px -2px rgb(29 31 34 / 0.08);
+  --shadow-book:
+    0 2px 3px rgb(29 31 34 / 0.18), 0 12px 24px -6px rgb(29 31 34 / 0.28),
+    0 40px 60px -20px rgb(29 31 34 / 0.35);
 }
 
 :root {
-  --radius: 0.625rem;
+  --paper: #f4f4f1;
+  --sheet: #ffffff;
+  --graphite: #1d1f22;
+  --lead: #575c63;
+  --rule: #d6d8d3;
+  --shade: #e9eae6;
+  --beret: #8c1d2f;
+  --beret-deep: #6e1423;
+  --rose: #e07a8a;
 
-  /* Core Palette */
-  --background: hsl(30 40% 90%);
-  --foreground: hsl(0 0% 5%);
-
-  --card: hsl(30 35% 93%);
-  --card-foreground: hsl(0 0% 5%);
-
-  --popover: hsl(30 40% 90%);
-  --popover-foreground: hsl(0 0% 5%);
-
-  --primary: hsl(24 95% 53%);
-  --primary-foreground: hsl(0 0% 98%);
-
-  --secondary: hsl(0 0% 98%);
-  --secondary-foreground: hsl(0 0% 5%);
-
-  --muted: hsl(30 35% 85%);
-  --muted-foreground: hsl(0 0% 40%);
-  /* Adjusted for contrast */
-
-  --accent: hsl(24 95% 53%);
-  --accent-foreground: hsl(0 0% 98%);
-
-  --gold: hsl(24 95% 53%);
-  /* Same as accent for now based on request */
-
-  --destructive: hsl(0 62.8% 30.6%);
-  --destructive-foreground: hsl(0 0% 98%);
-
-  --border: hsl(30 30% 82%);
-  --input: hsl(30 30% 82%);
-  --ring: hsl(24 95% 53%);
-  /* using gold/accent for ring */
-
-  /* Machined surface palette. Every value here previously existed as an
-     arbitrary literal in BookBenefitsSection / ConnectSection. */
-  --plate-top: hsl(36 52% 97%);
-  --plate-bottom: hsl(30 34% 92%);
-  --plate-top-featured: hsl(34 48% 96%);
-  --plate-bottom-featured: hsl(28 32% 90%);
-
-  --bevel-light: hsl(42 70% 99%);
-  --bevel-light-soft: hsl(38 55% 97%);
-  --bevel-shade: hsl(28 26% 80%);
-  --bevel-shade-deep: hsl(26 24% 74%);
-
-  --well: hsl(30 26% 87%);
-  --well-hover: hsl(32 30% 91%);
-  --chassis: hsl(30 32% 88%);
-  --groove: hsl(28 22% 76%);
-
-  /* Warm ink ramp - warmer than pure --foreground, for body copy on plates */
-  --ink: hsl(24 16% 15%);
-  --ink-soft: hsl(24 16% 28%);
-  --ink-faint: hsl(24 12% 45%);
-
-  /* Two tones, ONE hue. --primary is 2.73:1 on light surfaces and fails AA as
-     text, so --emphasis carries every orange word and glyph on a light
-     surface while --primary stays a fill. Both sit at hue 24 so they read as
-     one colour light and dark, not as two different colours. */
-  --emphasis: hsl(24 88% 32%);
-  --emphasis-icon: var(--emphasis);
-
-  /* Near-black for use ON primary. White on primary is only 2.73:1. */
-  --on-primary-strong: hsl(22 50% 10%);
-
-  /* Sidebar */
-  --sidebar: hsl(30 35% 93%);
-  /* Matching card */
-  --sidebar-foreground: hsl(0 0% 5%);
-  --sidebar-primary: hsl(0 0% 5%);
-  --sidebar-primary-foreground: hsl(0 0% 98%);
-  --sidebar-accent: hsl(30 35% 85%);
-  /* Muted */
-  --sidebar-accent-foreground: hsl(0 0% 5%);
-  --sidebar-border: hsl(30 30% 82%);
-  --sidebar-ring: hsl(24 95% 53%);
-
-  /* Charts - Keeping existing or mapping to new palette? Leaving generic for now */
-  --chart-1: hsl(12 76% 61%);
-  --chart-2: hsl(173 58% 39%);
-  --chart-3: hsl(197 37% 24%);
-  --chart-4: hsl(43 74% 66%);
-  --chart-5: hsl(27 87% 67%);
-}
-
-/* Machined-surface recipes. Previously duplicated verbatim across
-   BookBenefitsSection and ConnectSection, where the copies had already
-   drifted apart. Defined once here. */
-@utility plate {
-  background-image: linear-gradient(to bottom, var(--plate-top), var(--plate-bottom));
-  border-width: 1px;
-  border-top-color: var(--bevel-light);
-  border-left-color: var(--bevel-light-soft);
-  border-right-color: var(--bevel-shade);
-  border-bottom-color: var(--bevel-shade-deep);
-  box-shadow: var(--shadow-plate);
-}
-
-@utility plate-featured {
-  background-image: linear-gradient(
-    to bottom,
-    var(--plate-top-featured),
-    var(--plate-bottom-featured)
-  );
-  box-shadow: var(--shadow-plate-featured);
-}
-
-@utility well {
-  background-color: var(--well);
-  color: var(--emphasis-icon);
-  box-shadow: var(--shadow-well);
-}
-
-@utility well-lit {
-  background-color: var(--primary);
-  color: var(--on-primary-strong);
-  box-shadow: var(--shadow-well-lit);
+  --background: var(--paper);
+  --foreground: var(--graphite);
+  --card: var(--sheet);
+  --card-foreground: var(--graphite);
+  --popover: var(--sheet);
+  --popover-foreground: var(--graphite);
+  --primary: var(--beret);
+  --primary-foreground: #ffffff;
+  --secondary: var(--shade);
+  --secondary-foreground: var(--graphite);
+  --muted: var(--shade);
+  --muted-foreground: var(--lead);
+  --accent: var(--shade);
+  --accent-foreground: var(--graphite);
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --border: var(--rule);
+  --input: var(--rule);
+  --ring: var(--beret);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5.5rem;
   }
 
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-literata), Georgia, serif;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    font-optical-sizing: auto;
+    text-rendering: optimizeLegibility;
   }
 
-  /* Custom Text Selection (Raw Marker Kinetic Style) */
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--beret);
+    outline-offset: 3px;
+  }
+
+  .on-dark :focus-visible {
+    outline-color: var(--rose);
+  }
+
   ::selection {
-    background-color: var(--primary);
-    color: var(--on-primary-strong);
-    text-shadow: none;
-  }
-
-  /* Support for Firefox */
-  ::-moz-selection {
-    background-color: var(--primary);
-    color: var(--on-primary-strong);
-    text-shadow: none;
+    background-color: var(--beret);
+    color: #ffffff;
   }
 }
 
+/* ---------------------------------------------------------------------------
+   Display type. Big Shoulders, condensed, set in capitals to echo the cover's
+   stencil lettering. Used for page and section headlines only; everything
+   else is sentence case.
+   --------------------------------------------------------------------------- */
+@utility display {
+  font-family: var(--font-big-shoulders), "Arial Narrow", sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.92;
+  letter-spacing: 0.005em;
+  font-variation-settings: "opsz" 72;
+}
+
+/* Type scale. Every page and section title uses one of these, so sizes match
+   to the pixel across pages instead of drifting per component. */
+@utility title-page {
+  font-size: 3.25rem;
+  @media (width >= 48rem) {
+    font-size: 5rem;
+  }
+  /* Full size from ~800px tall; a little smaller on short laptop screens. */
+  @media (width >= 80rem) {
+    font-size: clamp(5rem, 12svh, 6rem);
+  }
+}
+
+@utility title-section {
+  font-size: 3rem;
+  @media (width >= 48rem) {
+    font-size: 4.5rem;
+  }
+}
+
+@utility title-minor {
+  font-size: 2.25rem;
+  @media (width >= 48rem) {
+    font-size: 2.5rem;
+  }
+}
+
+/* Vertical rhythm for full-width sections. */
+/* Section padding follows the screen's height as well as its width. A
+   1920px laptop at 125% scaling shows a viewport of about 1536 x 730, where
+   7rem above and below every section made each one taller than the screen.
+   11svh gives 5rem there and the full 7rem from ~1020px tall upwards. */
+@utility section-y {
+  padding-block: 5rem;
+  @media (width >= 48rem) {
+    padding-block: clamp(4rem, 11svh, 7rem);
+  }
+}
+
+/* Space around a page's opening section, kept short enough on low screens
+   that the opening text, picture and buttons fit above the fold. */
+@utility page-top {
+  padding-top: 3.5rem;
+  padding-bottom: 5rem;
+  @media (width >= 48rem) {
+    padding-top: clamp(3rem, 8svh, 5rem);
+    padding-bottom: clamp(3.5rem, 10svh, 7rem);
+  }
+}
+
+/* The home page headline. Four lines of it share the first screen with the
+   paragraph and buttons (about 28rem together with the header and padding),
+   so on large screens it is limited by height as well as width. */
+@utility hero-title {
+  font-size: clamp(3.25rem, 10.5vw, 4.75rem);
+  @media (width >= 64rem) {
+    font-size: clamp(4.25rem, min(7.4vw, calc((100svh - 27.5rem) / 3.7)), 7.75rem);
+  }
+}
+
+/* Sentence-case headline in the display family: post titles, card titles. */
+@utility headline {
+  font-family: var(--font-big-shoulders), "Arial Narrow", sans-serif;
+  font-weight: 750;
+  line-height: 1.02;
+  letter-spacing: 0.005em;
+  font-variation-settings: "opsz" 40;
+}
+
+/* Small UI text set in the display family: nav, buttons, meta. Not capitals. */
+@utility ui {
+  font-family: var(--font-big-shoulders), "Arial Narrow", sans-serif;
+  font-weight: 650;
+  letter-spacing: 0.015em;
+  font-variation-settings: "opsz" 14;
+}
+
+/* Page gutter + max width, so every section lines up on the same left edge. */
+@utility shell {
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) {
+    padding-inline: 2.5rem;
+  }
+  @media (width >= 80rem) {
+    padding-inline: 3.5rem;
+  }
+}
+
+/* Inline text link: graphite text, pencil-grey underline that turns beret. */
+@utility link {
+  color: var(--graphite);
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--graphite) 35%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 150ms;
+  &:hover {
+    text-decoration-color: var(--beret);
+    text-decoration-thickness: 2px;
+  }
+}
+
+@utility link-on-dark {
+  color: var(--paper);
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--paper) 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 150ms;
+  &:hover {
+    text-decoration-color: var(--rose);
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* Faint hexagonal lattice drawn in pencil. Used as a quiet texture behind
+   one or two panels; the interactive version lives in GrapheneField. */
+@utility lattice {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='41.57' height='72' viewBox='0 0 41.57 72'%3E%3Cpath d='M20.785 0v12M20.785 12L0 24M20.785 12l20.785 12M0 24v24M41.57 24v24M0 48l20.785 12M41.57 48L20.785 60M20.785 60v12' fill='none' stroke='%231d1f22' stroke-opacity='.09' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 41.57px 72px;
+}
+
 @layer components {
-  /* Inline formatting inside article body (comes from rich-text HTML) */
+  /* Post bodies. Vertical rhythm here; headings, quotes and figures set their
+     own larger margins with utilities, which win over this layer. */
+  .article-body > * + * {
+    margin-top: 1.5rem;
+  }
+
+  .article-body > :is(h2, h3) + * {
+    margin-top: 1rem;
+  }
+
   .article-body a {
-    color: var(--emphasis);
+    color: var(--beret);
     text-decoration: underline;
-    text-underline-offset: 2px;
-    font-weight: 500;
-    transition: opacity 0.2s ease;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
   }
 
   .article-body a:hover {
-    opacity: 0.8;
+    text-decoration-thickness: 2px;
   }
 
   .article-body strong,
   .article-body b {
-    font-weight: 700;
-    color: var(--foreground);
+    font-weight: 650;
+    color: var(--graphite);
   }
 
-  /* Editorial drop cap on the opening paragraph */
-  .article-body > p:first-of-type::first-letter {
-    float: left;
-    font-family: var(--font-serif);
-    font-size: 4.25rem;
-    line-height: 0.82;
-    font-weight: 700;
-    color: var(--emphasis);
-    padding-right: 0.08em;
-    margin-top: 0.02em;
+  /* The opening paragraph is set a size up as the lead. A drop cap was tried
+     and dropped: several posts open with a one-line paragraph, which left the
+     initial hanging beside the next block. */
+  .article-body > p:first-child {
+    font-size: 1.15em;
+    line-height: 1.6;
+    color: var(--graphite);
   }
-}
-/* ---------------------------------------------------------------------------
-   Animations. `animate-pulse-slow` and `animate-gradient` were referenced in
-   BookCTASection and Visions but never defined, so both were silent no-ops.
-   --------------------------------------------------------------------------- */
-@theme {
-  --animate-pulse-slow: pulse-slow 6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  --animate-gradient: gradient-pan 6s linear infinite;
-}
-
-@keyframes pulse-slow {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
-}
-
-/* Pairs with bg-[length:200%_auto] to sweep a gradient across text. */
-@keyframes gradient-pan {
-  to { background-position: 200% center; }
-}
-
-/* ---------------------------------------------------------------------------
-   Film grain. Replaces /images/noise.png, which does not exist in public/ and
-   404d on every page that referenced it. Inline SVG turbulence - no asset.
-   Call sites keep their own opacity and blend-mode.
-   --------------------------------------------------------------------------- */
-@utility grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-pulse-slow,
-  .animate-gradient {
-    animation: none;
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
