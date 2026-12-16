@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getAllArticles } from "@/lib/articles";
+import { getAllPosts } from "@/lib/blog";
 import { SeriesList } from "@/components/articles/SeriesList";
 import { BuyPanel } from "@/components/BuyPanel";
 
@@ -10,8 +10,8 @@ export const metadata: Metadata = {
     alternates: { canonical: "/blogs" },
 };
 
-export default function BlogsPage() {
-    const articles = getAllArticles();
+export default async function BlogsPage() {
+    const articles = await getAllPosts();
 
     return (
         <>

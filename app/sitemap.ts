@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
-import { getAllArticles } from "@/lib/articles";
+import { getAllPosts } from "@/lib/blog";
 import { SITE_URL } from "@/lib/constants";
 
 // Written once at build time: the site is a static export.
 export const dynamic = "force-static";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const staticRoutes = [
         { path: "", priority: 1, changeFrequency: "monthly" as const },
         { path: "/book", priority: 0.9, changeFrequency: "monthly" as const },
@@ -19,9 +19,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: route.priority,
     }));
 
-    const articleRoutes = getAllArticles().map((article) => ({
-        url: `${SITE_URL}/blogs/${article.slug}`,
-        lastModified: new Date(article.date),
+    const articleRoutes = (await getAllPosts()).map((post) => ({
+        url: `${SITE_URL}/blogs/${post.slug}`,
+        lastModified: new Date(post.publishedAt),
         changeFrequency: "yearly" as const,
         priority: 0.7,
     }));

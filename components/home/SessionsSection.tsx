@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { CONTACT } from "@/lib/constants";
+import { HONEYPOT_FIELD, requestSession, VloziError } from "@/lib/vlozi";
 
 const FIELD =
     "w-full rounded-sm border border-graphite/25 bg-paper/40 px-4 text-base text-graphite outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-lead/60 focus:border-beret focus:bg-sheet focus:shadow-[0_0_0_1px_var(--beret)]";
@@ -38,33 +39,39 @@ const nextSession = (now: Date): Session => {
 const subscribeNever = () => () => {};
 const readMinute = () => Math.floor(Date.now() / 60_000);
 
-/* Sign-up for the live Sunday session. There is no backend, so the form
- * writes the request into the visitor's mail app, addressed to the author,
- * and says so before it is sent. */
+/* Sign-up for the live Sunday session. The request goes to the author's
+ * Vlozi Forms, which emails it to him; he confirms the spot by email. */
 const SessionsSection = () => {
     // The server renders "Sunday"; the browser swaps in the real date while
     // hydrating, at the same size, so nothing on the page moves. The clock is
     // read to the minute so repeated reads in one render agree.
     const minute = useSyncExternalStore(subscribeNever, readMinute, () => null);
     const session = useMemo(() => (minute === null ? null : nextSession(new Date(minute * 60_000))), [minute]);
-    const [sent, setSent] = useState(false);
+    const [status, setStatus] = useState<"idle" | "working" | "sent" | "error">("idle");
+    const [error, setError] = useState("");
 
-    const submit = (e: React.FormEvent<HTMLFormElement>) => {
+    const submit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        const data = new FormData(e.currentTarget);
-        const name = String(data.get("name") ?? "").trim();
-        const lines = [
-            `Name: ${name}`,
-            `Email: ${data.get("email")}`,
-            data.get("phone") ? `Phone: ${data.get("phone")}` : "",
-            "",
-            String(data.get("message") ?? "").trim(),
-        ].filter((line, i) => line !== "" || i === 3);
-        const subject = session ? `Sunday session, ${session.long}: ${name}` : `Sunday session: ${name}`;
-        window.location.href =
-            `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}` +
-            `&body=${encodeURIComponent(lines.join("\n"))}`;
-        setSent(true);
+        const form = e.currentTarget;
+        const data = new FormData(form);
+        const field = (name: string) => String(data.get(name) ?? "").trim();
+        setStatus("working");
+        try {
+            await requestSession({
+                name: field("name"),
+                email: field("email"),
+                phone: field("phone"),
+                message: field("message"),
+                // Which Sunday they asked for, worked out in Indian time.
+                session: session?.long ?? "Next Sunday",
+                [HONEYPOT_FIELD]: field(HONEYPOT_FIELD),
+            });
+            form.reset();
+            setStatus("sent");
+        } catch (err) {
+            setError(err instanceof VloziError ? err.message : "That didn't go through. Try again.");
+            setStatus("error");
+        }
     };
 
     return (
@@ -109,6 +116,8 @@ const SessionsSection = () => {
                     aria-label="Reserve a spot at a Sunday session"
                     className="grid content-start gap-5 border border-rule bg-sheet p-6 sm:grid-cols-2 md:p-8 lg:col-span-7"
                 >
+                    {/* Spam trap: hidden from people and screen readers, left empty by them. */}
+                    <input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
                     <div>
                         <label htmlFor="s-name" className={LABEL}>
                             Name
@@ -144,16 +153,25 @@ const SessionsSection = () => {
                     <div className="flex flex-col gap-x-6 gap-y-3 sm:col-span-2 sm:flex-row sm:items-center">
                         <button
                             type="submit"
-                            className="ui inline-flex h-12 shrink-0 cursor-pointer items-center justify-center rounded-sm bg-beret px-7 text-[1.125rem] text-white transition-colors hover:bg-beret-deep"
+                            disabled={status === "working"}
+                            className="ui inline-flex h-12 shrink-0 cursor-pointer items-center justify-center rounded-sm bg-beret px-7 text-[1.125rem] text-white transition-colors hover:bg-beret-deep disabled:opacity-60"
                         >
-                            Reserve my spot
+                            {status === "working" ? "Sending…" : "Reserve my spot"}
                         </button>
                         <p className="max-w-[22rem] text-[0.95rem] leading-snug text-lead">
-                            Opens your email app with your details filled in, ready to send.
+                            Sanjeev confirms your spot by email.
                         </p>
                     </div>
-                    <p role="status" aria-live="polite" className="min-h-6 text-[0.95rem] text-graphite empty:hidden sm:col-span-2">
-                        {sent ? "Your email app has opened with your details. Press send to reserve your spot." : ""}
+                    <p
+                        role="status"
+                        aria-live="polite"
+                        className={`min-h-6 text-[0.95rem] empty:hidden sm:col-span-2 ${status === "error" ? "text-beret" : "text-graphite"}`}
+                    >
+                        {status === "sent"
+                            ? "Request sent. Sanjeev will confirm your spot by email."
+                            : status === "error"
+                              ? error
+                              : ""}
                     </p>
                 </form>
             </div>

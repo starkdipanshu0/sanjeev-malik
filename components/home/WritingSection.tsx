@@ -1,14 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ARTICLES, formatArticleDate, type Article } from "@/lib/articles";
+import { formatPostDate, getAllPosts, type Post } from "@/lib/blog";
 
-/* Newest post first, at size with its diagram; the rest as a list beside it.
- * Only the site's own diagrams are shown: a post whose cover is a remote stock
- * photo is shown as text. Each block is one link (the title, stretched over
- * the block), so a reader can click anywhere on it. */
+/* Newest post first, at size with its picture; the rest as a list beside it.
+ * Each block is one link (the title, stretched over the block), so a reader
+ * can click anywhere on it. */
 
-const Meta = ({ article }: { article: Article }) => {
-    const date = formatArticleDate(article.date);
+const Meta = ({ article }: { article: Post }) => {
+    const date = formatPostDate(article.publishedAt);
     return (
         <p className="ui text-[0.95rem] text-lead">
             <time dateTime={date.iso}>{date.label}</time>, {article.readTime}
@@ -16,13 +15,12 @@ const Meta = ({ article }: { article: Article }) => {
     );
 };
 
-const WritingSection = () => {
-    const [lead, ...rest] = [...ARTICLES].sort((a, b) =>
-        (formatArticleDate(b.date).iso ?? "").localeCompare(formatArticleDate(a.date).iso ?? "")
-    );
-    // A post's own diagrams live in /blogs/; anything else (the book cover) is
-    // only its link preview and is not shown here.
-    const leadHasDiagram = lead.image.startsWith("/blogs/");
+const WritingSection = async () => {
+    // Newest first; getAllPosts gives them oldest first, in series order.
+    const [lead, ...rest] = [...(await getAllPosts())].reverse();
+    if (!lead) return null;
+    // Only a post's own picture is shown here; one without just has the text.
+    const leadImage = lead.featuredImageUrl;
 
     return (
         <section aria-labelledby="writing-title">
@@ -38,13 +36,13 @@ const WritingSection = () => {
 
                 <div className="mt-12 grid gap-y-12 border-t border-graphite pt-10 lg:grid-cols-12 lg:gap-x-10">
                     <article className="group relative lg:col-span-7">
-                        {leadHasDiagram && (
+                        {leadImage && (
                             <div className="mb-8 border border-rule bg-[#fdfdfd] p-4 sm:p-6">
                                 {/* The diagrams are all about 2.3:1. A fixed frame keeps the
                                     space reserved while the image loads; contain never crops. */}
                                 <div className="relative aspect-[23/10]">
                                     <Image
-                                        src={lead.image}
+                                        src={leadImage}
                                         alt=""
                                         fill
                                         sizes="(min-width: 1024px) 44rem, 100vw"

@@ -35,6 +35,21 @@ export const SOCIAL = {
     instagram: "https://www.instagram.com/thesanjeevmalik?igsh=MThhNG9qZ2VwZjRtdQ==",
 } as const;
 
+/* The author's Vlozi workspace: the signup forms and form the site posts to.
+ * Public ids, safe in page source. */
+export const VLOZI_FORMS = {
+    /* Footer "Subscribe". */
+    newsletterSignup: "",
+    /* /book "Send me chapter 1". Same list, tagged so the author can see where people came from. */
+    chapterSignup: "",
+    /* Home page "Reserve my spot" for the Sunday session. */
+    sessionRequest: "form_5af96011-fedc-48e6-8817-0c337dfadf1c",
+} as const;
+
+/* The free first chapter. Every reader who confirms their email lands on
+ * /welcome (set in Vlozi as the page after confirming), which links to it. */
+export const CHAPTER_ONE_PDF = "/downloads/the-graphene-mentality-chapter-1.pdf";
+
 export const CONTACT = {
     email: "sanjeevmalik470@gmail.com",
     phone: "+91 96266 33688",

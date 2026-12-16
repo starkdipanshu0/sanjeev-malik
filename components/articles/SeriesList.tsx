@@ -1,15 +1,15 @@
 import Link from "next/link";
-import { formatArticleDate, type Article } from "@/lib/articles";
+import { formatPostDate, type Post } from "@/lib/blog";
 import { cn } from "@/lib/utils";
 
 /* The posts build on each other (how the idea was found, what it is, why
  * you need it), so the blog page lists them in the order they were written.
  * `full` shows whole excerpts. */
-export const SeriesList = ({ articles, full = false }: { articles: Article[]; full?: boolean }) => {
+export const SeriesList = ({ articles, full = false }: { articles: Post[]; full?: boolean }) => {
     return (
         <ol className="border-t border-graphite">
             {articles.map((article) => {
-                const date = formatArticleDate(article.date);
+                const date = formatPostDate(article.publishedAt);
                 return (
                     <li key={article.id} className="border-b border-rule">
                         {/* The whole row is the link, so the whole row lights up on hover.
