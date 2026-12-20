@@ -24,6 +24,11 @@ const nextConfig: NextConfig = {
         protocol: 'https',
         hostname: 'img.youtube.com',
       },
+      {
+        // Photos uploaded to Vlozi Collections.
+        protocol: 'https',
+        hostname: 'cdn.vlozi.app',
+      },
     ],
   },
   // The /articles -> /blogs redirects live in public/_redirects, which

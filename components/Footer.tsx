@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { SignupForm } from "@/components/SignupForm";
-import { CONTACT, SOCIAL } from "@/lib/constants";
+import { getSiteSettings } from "@/lib/content";
 
 const SITE = [
     { label: "The book", href: "/book" },
@@ -10,17 +10,14 @@ const SITE = [
     { label: "About", href: "/about" },
 ];
 
-const ELSEWHERE = [
-    { label: "LinkedIn", href: SOCIAL.linkedin },
-    { label: "X (Twitter)", href: SOCIAL.x },
-    { label: "Instagram", href: SOCIAL.instagram },
-];
 
 const linkClass =
     "text-paper/75 underline-offset-4 decoration-rose transition-colors hover:text-paper hover:underline";
 
-/* The site's single newsletter signup lives here, on every page. */
-const Footer = () => {
+/* The site's single newsletter signup lives here, on every page. Contact
+ * details and social links come from Vlozi ("Site settings"). */
+const Footer = async () => {
+    const site = await getSiteSettings();
     return (
         <footer className="on-dark bg-graphite text-paper">
             <div className="shell grid gap-12 py-16 md:py-20 lg:grid-cols-12 lg:gap-10">
@@ -47,7 +44,7 @@ const Footer = () => {
                     <div>
                         <h3 className="ui text-[0.95rem] text-paper/50">Elsewhere</h3>
                         <ul className="mt-4 space-y-2.5">
-                            {ELSEWHERE.map((item) => (
+                            {site.social.map((item) => (
                                 <li key={item.href}>
                                     <a href={item.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
                                         {item.label}
@@ -61,10 +58,10 @@ const Footer = () => {
                         <h3 className="ui text-[0.95rem] text-paper/50">Write or call</h3>
                         <ul className="mt-4 space-y-2.5">
                             <li>
-                                <a href={`mailto:${CONTACT.email}`} className={`${linkClass} [overflow-wrap:anywhere]`}>{CONTACT.email}</a>
+                                <a href={`mailto:${site.email}`} className={`${linkClass} [overflow-wrap:anywhere]`}>{site.email}</a>
                             </li>
                             <li>
-                                <a href={CONTACT.phoneHref} className={linkClass}>{CONTACT.phone}</a>
+                                <a href={site.phoneHref} className={linkClass}>{site.phone}</a>
                             </li>
                         </ul>
                     </div>

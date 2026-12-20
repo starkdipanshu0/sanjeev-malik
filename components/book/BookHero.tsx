@@ -1,9 +1,11 @@
 import { BookCover } from "@/components/BookCover";
-import { AMAZON_KINDLE_URL, AMAZON_PAPERBACK_URL, BOOK } from "@/lib/constants";
+import { getBook } from "@/lib/content";
 
 /* The cover lies on a still, pencilled lattice. (The interactive sheet is
- * kept for the home page; it is the site's one moving moment.) */
-const BookHero = () => {
+ * kept for the home page; it is the site's one moving moment.) Title and store
+ * links come from Vlozi ("Book"). */
+const BookHero = async () => {
+    const book = await getBook();
     return (
         <section className="border-b border-rule">
             <div className="shell grid gap-y-10 pb-16 pt-8 md:pb-20 md:pt-12 lg:grid-cols-12 lg:gap-x-10 lg:py-[clamp(2rem,5svh,5rem)]">
@@ -16,9 +18,9 @@ const BookHero = () => {
                 </div>
 
                 <div className="flex flex-col justify-center lg:col-span-7">
-                    <h1 className="display title-page text-graphite">{BOOK.title}</h1>
+                    <h1 className="display title-page text-graphite">{book.title}</h1>
                     <p className="headline mt-3 text-[1.75rem] text-lead md:text-[2.25rem] lg:text-[clamp(1.875rem,4.4svh,2.25rem)]">
-                        {BOOK.subtitle}
+                        {book.subtitle}
                     </p>
                     <p className="ui mt-4 text-[1.125rem] text-graphite lg:mt-[clamp(0.75rem,2.2svh,1.25rem)]">By Lt Col Sanjeev Malik</p>
 
@@ -33,7 +35,7 @@ const BookHero = () => {
 
                     <div className="mt-9 flex flex-col gap-3 sm:flex-row lg:mt-[clamp(1.25rem,3.8svh,2.25rem)]">
                         <a
-                            href={AMAZON_PAPERBACK_URL}
+                            href={book.amazonPaperbackUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="ui inline-flex h-14 items-center justify-center rounded-sm bg-beret px-7 text-[1.25rem] text-white transition-colors hover:bg-beret-deep"
@@ -41,7 +43,7 @@ const BookHero = () => {
                             Buy the paperback
                         </a>
                         <a
-                            href={AMAZON_KINDLE_URL}
+                            href={book.amazonKindleUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="ui inline-flex h-14 items-center justify-center rounded-sm border border-graphite/30 px-7 text-[1.25rem] text-graphite transition-colors hover:border-graphite"

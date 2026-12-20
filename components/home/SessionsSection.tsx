@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useSyncExternalStore } from "react";
-import { CONTACT } from "@/lib/constants";
+import type { HomePage, SiteSettings } from "@/lib/content";
 import { HONEYPOT_FIELD, requestSession, VloziError } from "@/lib/vlozi";
 
 const FIELD =
@@ -40,8 +40,9 @@ const subscribeNever = () => () => {};
 const readMinute = () => Math.floor(Date.now() / 60_000);
 
 /* Sign-up for the live Sunday session. The request goes to the author's
- * Vlozi Forms, which emails it to him; he confirms the spot by email. */
-const SessionsSection = () => {
+ * Vlozi Forms, which emails it to him; he confirms the spot by email. The
+ * text comes from Vlozi ("Home page"), the contact details from "Site settings". */
+const SessionsSection = ({ sessions, contact }: { sessions: HomePage["sessions"]; contact: SiteSettings }) => {
     // The server renders "Sunday"; the browser swaps in the real date while
     // hydrating, at the same size, so nothing on the page moves. The clock is
     // read to the minute so repeated reads in one render agree.
@@ -79,7 +80,7 @@ const SessionsSection = () => {
             <div className="shell grid gap-y-12 section-y lg:grid-cols-12 lg:gap-x-10">
                 <div className="lg:col-span-5">
                     <h2 id="sessions-title" className="display title-section text-graphite">
-                        Sunday sessions
+                        {sessions.heading}
                     </h2>
 
                     <div className="mt-8 border-l-[3px] border-beret pl-5">
@@ -95,17 +96,16 @@ const SessionsSection = () => {
                     </div>
 
                     <p className="mt-8 max-w-[30rem] text-[1.125rem] leading-relaxed text-lead">
-                        Every Sunday I host a live, one-hour mentoring session. I share my journey, the lessons from it,
-                        and practical ways to build focus, discipline and success.
+                        {sessions.text}
                     </p>
                     <p className="mt-6 max-w-[30rem] text-lead">
                         Rather talk first? Call{" "}
-                        <a href={CONTACT.phoneHref} className="link whitespace-nowrap">
-                            {CONTACT.phone}
+                        <a href={contact.phoneHref} className="link whitespace-nowrap">
+                            {contact.phone}
                         </a>{" "}
                         or write to{" "}
-                        <a href={`mailto:${CONTACT.email}`} className="link [overflow-wrap:anywhere]">
-                            {CONTACT.email}
+                        <a href={`mailto:${contact.email}`} className="link [overflow-wrap:anywhere]">
+                            {contact.email}
                         </a>
                         .
                     </p>
@@ -156,10 +156,10 @@ const SessionsSection = () => {
                             disabled={status === "working"}
                             className="ui inline-flex h-12 shrink-0 cursor-pointer items-center justify-center rounded-sm bg-beret px-7 text-[1.125rem] text-white transition-colors hover:bg-beret-deep disabled:opacity-60"
                         >
-                            {status === "working" ? "Sending…" : "Reserve my spot"}
+                            {status === "working" ? "Sending…" : sessions.button}
                         </button>
                         <p className="max-w-[22rem] text-[0.95rem] leading-snug text-lead">
-                            Sanjeev confirms your spot by email.
+                            {sessions.note}
                         </p>
                     </div>
                     <p
@@ -168,7 +168,7 @@ const SessionsSection = () => {
                         className={`min-h-6 text-[0.95rem] empty:hidden sm:col-span-2 ${status === "error" ? "text-beret" : "text-graphite"}`}
                     >
                         {status === "sent"
-                            ? "Request sent. Sanjeev will confirm your spot by email."
+                            ? sessions.sent
                             : status === "error"
                               ? error
                               : ""}

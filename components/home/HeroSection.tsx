@@ -4,12 +4,14 @@ import { useRef } from "react";
 import { BookCover } from "@/components/BookCover";
 import Link from "next/link";
 import { GrapheneField } from "@/components/GrapheneField";
-import { AMAZON_KINDLE_URL, AMAZON_PAPERBACK_URL, BOOK, JAICO_URL } from "@/lib/constants";
+import { RichText } from "@/components/RichText";
+import type { Book, HomePage } from "@/lib/content";
 
 /* The book lying on a sheet of graphene. The headline is the book's own
  * tagline, set in the cover's condensed capitals with the same worn, speckled
- * ink (the #worn SVG filter below). */
-const HeroSection = () => {
+ * ink (the #worn SVG filter below). The text comes from Vlozi ("Home page"
+ * and "Book"), passed in by the page. */
+const HeroSection = ({ hero, book }: { hero: HomePage["hero"]; book: Book }) => {
     const bookRef = useRef<HTMLDivElement>(null);
 
     return (
@@ -49,40 +51,39 @@ const HeroSection = () => {
                         className="display hero-title max-w-[11ch] text-graphite"
                         style={{ filter: "url(#worn)" }}
                     >
-                        {BOOK.tagline}
+                        {book.tagline}
                     </h1>
 
-                    <p className="mt-7 max-w-[34rem] text-[1.125rem] leading-relaxed text-lead md:text-[1.2rem]">
-                        <em className="font-medium not-italic text-graphite">{BOOK.title}</em> is a practical guide to focus,
-                        discipline and resilience in an age of distraction. It is written by Lt Col Sanjeev Malik, an Army doctor
-                        who has served with the Special Forces and won gold for India on the track.
-                    </p>
+                    <RichText
+                        html={hero.introHtml}
+                        className="mt-7 max-w-[34rem] text-[1.125rem] leading-relaxed text-lead md:text-[1.2rem] [&_a]:link [&_em]:font-medium [&_em]:not-italic [&_em]:text-graphite [&_strong]:font-medium [&_strong]:text-graphite"
+                    />
 
                     <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                         <a
-                            href={AMAZON_PAPERBACK_URL}
+                            href={book.amazonPaperbackUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="ui inline-flex h-14 items-center justify-center rounded-sm bg-beret px-7 text-[1.25rem] text-white transition-colors hover:bg-beret-deep"
                         >
-                            Buy on Amazon
+                            {hero.buyButton}
                         </a>
                         <Link
                             href="/book#free-chapter"
                             className="ui inline-flex h-14 items-center justify-center rounded-sm border border-graphite/30 px-7 text-[1.25rem] text-graphite transition-colors hover:border-graphite"
                         >
-                            Read chapter 1 free
+                            {hero.chapterButton}
                         </Link>
                     </div>
 
                     <p className="mt-5 max-w-[34rem] text-[0.95rem] text-lead">
-                        {BOOK.pages}-page paperback, also on{" "}
-                        <a href={AMAZON_KINDLE_URL} target="_blank" rel="noopener noreferrer" className="text-graphite underline decoration-rule decoration-1 underline-offset-4 hover:decoration-beret">
+                        {book.pages}-page paperback, also on{" "}
+                        <a href={book.amazonKindleUrl} target="_blank" rel="noopener noreferrer" className="text-graphite underline decoration-rule decoration-1 underline-offset-4 hover:decoration-beret">
                             Kindle
                         </a>{" "}
                         and direct from the publisher,{" "}
-                        <a href={JAICO_URL} target="_blank" rel="noopener noreferrer" className="text-graphite underline decoration-rule decoration-1 underline-offset-4 hover:decoration-beret">
-                            Jaico
+                        <a href={book.publisherStoreUrl} target="_blank" rel="noopener noreferrer" className="text-graphite underline decoration-rule decoration-1 underline-offset-4 hover:decoration-beret">
+                            {book.publisherStoreName}
                         </a>
                         .
                     </p>

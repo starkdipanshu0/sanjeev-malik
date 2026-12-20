@@ -1,12 +1,6 @@
 import Image from "next/image";
-import { CONTACT, SOCIAL } from "@/lib/constants";
+import { getSiteSettings } from "@/lib/content";
 
-const ELSEWHERE = [
-    { label: "LinkedIn", href: SOCIAL.linkedin, external: true },
-    { label: "X (Twitter)", href: SOCIAL.x, external: true },
-    { label: "Instagram", href: SOCIAL.instagram, external: true },
-    { label: "Email", href: `mailto:${CONTACT.email}`, external: false },
-];
 
 /* The portrait is shown whole, in its own landscape shape (1600 x 1230), so
  * "THE GRAPHENE" on his T-shirt stays in frame. The name is stacked beside it.
@@ -14,8 +8,14 @@ const ELSEWHERE = [
  * after the name; on wide screens the photo spans both rows and the intro sits
  * level with its bottom edge. Where the text column is the taller one (around
  * 1024px), the photo stretches to match it and crops a little at the sides.
- * The longer story follows in "My story". */
-const AboutHero = () => {
+ * The longer story follows in "My story". Social links and email come from
+ * Vlozi ("Site settings"). */
+const AboutHero = async () => {
+    const site = await getSiteSettings();
+    const elsewhere = [
+        ...site.social.map((s) => ({ ...s, external: true })),
+        { label: "Email", href: `mailto:${site.email}`, external: false },
+    ];
     return (
         <section aria-labelledby="about-title">
             <div className="shell page-top grid gap-y-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-0">
@@ -48,7 +48,7 @@ const AboutHero = () => {
                         through both.
                     </p>
                     <ul aria-label="Find me on" className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-[1.05rem] sm:gap-x-6">
-                        {ELSEWHERE.map((item) => (
+                        {elsewhere.map((item) => (
                             <li key={item.href}>
                                 <a
                                     href={item.href}

@@ -15,7 +15,7 @@ const Meta = ({ article }: { article: Post }) => {
     );
 };
 
-const WritingSection = async () => {
+const WritingSection = async ({ heading }: { heading: string }) => {
     // Newest first; getAllPosts gives them oldest first, in series order.
     const [lead, ...rest] = [...(await getAllPosts())].reverse();
     if (!lead) return null;
@@ -27,7 +27,7 @@ const WritingSection = async () => {
             <div className="shell section-y">
                 <div className="flex flex-wrap items-end justify-between gap-6">
                     <h2 id="writing-title" className="display title-section text-graphite">
-                        From the blog
+                        {heading}
                     </h2>
                     <Link href="/blogs" className="link text-[1.05rem]">
                         All posts

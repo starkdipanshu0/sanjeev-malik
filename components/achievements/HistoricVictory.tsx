@@ -1,4 +1,5 @@
-import { PIB_RELEASES, PRESS } from "@/lib/constants";
+import { PIB_RELEASES } from "@/lib/constants";
+import { getPress } from "@/lib/content";
 
 /* Results from the Ministry of Defence releases on PIB, which each Games links
  * to first; the press coverage of the same results follows. The 2024 column
@@ -38,7 +39,9 @@ const Mark = () => (
     </svg>
 );
 
-const HistoricVictory = () => {
+/* "Also reported by" links come from Vlozi ("Press coverage"), matched by outlet name. */
+const HistoricVictory = async () => {
+    const press = await getPress();
     return (
         <section aria-labelledby="track-title" className="border-y border-rule bg-sheet">
             <div className="shell section-y">
@@ -117,7 +120,7 @@ const HistoricVictory = () => {
                             </p>
                             <p className="mt-1 text-[0.95rem] text-lead">
                                 Also reported by{" "}
-                                {PRESS.filter((p) => games.sources.includes(p.outlet)).map((s, n, all) => (
+                                {press.filter((p) => games.sources.includes(p.outlet)).map((s, n, all) => (
                                     <span key={s.href}>
                                         <a href={s.href} target="_blank" rel="noopener noreferrer" className="link">
                                             {s.outlet}
