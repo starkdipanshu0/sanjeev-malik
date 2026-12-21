@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -17,6 +19,14 @@ interface PageProps {
 /* A post with no picture of its own previews with the book cover. */
 const FALLBACK_IMAGE = SHARE_IMAGES.book.url;
 
+/* Share previews are cropped to about 1.91:1, which cuts the sides off a
+ * wider picture. A 1200x630 copy saved as public/images/share/posts/<slug>.jpg
+ * is shared instead when there is one; the post page keeps its own picture. */
+const shareCopyOf = (slug: string) => {
+    const url = `/images/share/posts/${slug}.jpg`;
+    return existsSync(path.join(process.cwd(), "public", url)) ? url : null;
+};
+
 export async function generateStaticParams() {
     return (await getAllPosts()).map((post) => ({ slug: post.slug }));
 }
@@ -28,7 +38,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
     const title = post.seoTitle || post.title;
     const description = post.seoDescription || post.excerpt;
-    const image = post.featuredImageUrl ?? FALLBACK_IMAGE;
+    const shareCopy = shareCopyOf(post.slug);
+    const image = shareCopy ?? post.featuredImageUrl ?? FALLBACK_IMAGE;
     // Bare title only: the root layout's template appends the site name.
     return {
         title,
@@ -41,7 +52,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
             url: `/blogs/${post.slug}`,
             publishedTime: post.publishedAt,
             authors: ["Lt Col Sanjeev Malik"],
-            images: [{ url: image, alt: post.title }],
+            images: [{ url: image, alt: post.title, ...(shareCopy ? { width: 1200, height: 630 } : {}) }],
         },
         twitter: {
             card: "summary_large_image",
