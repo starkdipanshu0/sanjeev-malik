@@ -5,6 +5,7 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { SITE_URL } from "@/lib/constants";
+import { SHARE_IMAGES, SITE_TITLE, shareImage } from "@/lib/seo";
 
 // Condensed display face for headlines, echoing the cover's stencil lettering.
 const bigShoulders = Big_Shoulders({
@@ -37,23 +38,23 @@ const description =
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "The Graphene Mentality | Lt Col Sanjeev Malik",
+    default: SITE_TITLE,
     template: "%s | Lt Col Sanjeev Malik",
   },
   description,
   openGraph: {
     type: "website",
     siteName: "The Graphene Mentality",
-    title: "The Graphene Mentality | Lt Col Sanjeev Malik",
+    title: SITE_TITLE,
     description,
     url: SITE_URL,
-    images: [{ url: "/images/book_cover_flat.jpg", width: 646, height: 1000, alt: "The Graphene Mentality book cover" }],
+    images: [shareImage("book")],
   },
   twitter: {
     card: "summary_large_image",
-    title: "The Graphene Mentality | Lt Col Sanjeev Malik",
+    title: SITE_TITLE,
     description,
-    images: ["/images/book_cover_flat.jpg"],
+    images: [SHARE_IMAGES.book.url],
   },
 };
 

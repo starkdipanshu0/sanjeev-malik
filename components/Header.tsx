@@ -58,8 +58,8 @@ const Header = () => {
                     <Image
                         src="/images/sam_malik_signature.png"
                         alt=""
-                        width={764}
-                        height={147}
+                        width={166}
+                        height={32}
                         priority
                         className="h-7 w-auto md:h-8"
                     />

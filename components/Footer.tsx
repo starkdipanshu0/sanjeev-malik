@@ -77,8 +77,8 @@ const Footer = async () => {
                 <Image
                     src="/images/sam_malik_signature.png"
                     alt="Sanjeev Malik"
-                    width={764}
-                    height={147}
+                    width={146}
+                    height={28}
                     className="h-7 w-auto self-start invert sm:self-center"
                 />
                 <p className="text-[0.9rem] text-paper/55">

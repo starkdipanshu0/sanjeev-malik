@@ -28,6 +28,7 @@ export const AchievementHero = ({ page }: { page: AchievementsPage }) => {
                             alt={page.photoAlt}
                             fill
                             priority
+                            fetchPriority="high"
                             sizes="(min-width: 82rem) 75rem, 100vw"
                             className="object-cover object-[50%_25%]"
                         />

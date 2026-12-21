@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { AchievementHero } from "@/components/achievements/AchievementHero";
 import HistoricVictory from "@/components/achievements/HistoricVictory";
 import AchievementGallery from "@/components/achievements/AchievementGallery";
@@ -10,7 +11,7 @@ import { getAchievementsPage, getGames, getHonours } from "@/lib/content";
  * results", "Honours" and "Press coverage") and read when the site is built. */
 export async function generateMetadata(): Promise<Metadata> {
     const page = await getAchievementsPage();
-    return { title: "Achievements", description: page.seoDescription, alternates: { canonical: "/achievements" } };
+    return pageMetadata({ title: "Achievements", description: page.seoDescription, path: "/achievements", image: "achievements" });
 }
 
 export default async function AchievementsPage() {

@@ -25,8 +25,8 @@ const Visions = ({ about }: { about: AboutPage }) => {
                     <Image
                         src="/images/sam_malik_signature.png"
                         alt="Signed, Sanjeev Malik"
-                        width={764}
-                        height={147}
+                        width={250}
+                        height={48}
                         className="mt-10 h-10 w-auto invert md:h-12"
                     />
                 </div>

@@ -7,6 +7,7 @@ import { ReadingProgressBar } from "@/components/articles/ReadingProgressBar";
 import { ShareRow } from "@/components/articles/ShareRow";
 import { BuyPanel } from "@/components/BuyPanel";
 import { SITE_URL } from "@/lib/constants";
+import { SHARE_IMAGES } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 interface PageProps {
@@ -14,7 +15,7 @@ interface PageProps {
 }
 
 /* A post with no picture of its own previews with the book cover. */
-const FALLBACK_IMAGE = "/images/book_cover_flat.jpg";
+const FALLBACK_IMAGE = SHARE_IMAGES.book.url;
 
 export async function generateStaticParams() {
     return (await getAllPosts()).map((post) => ({ slug: post.slug }));

@@ -1,12 +1,21 @@
+import type { ReactNode } from "react";
 import { getBook, type Book } from "@/lib/content";
 import { BookCover } from "@/components/BookCover";
 
+
+/* The rupee sign sits outside the Latin set the page fonts load by default, so
+ * printing it in Literata costs a second 90 KB font file on every page with
+ * this panel. It is set in the reader's own serif font instead. */
+const withRupee = (text: string): ReactNode =>
+    text.split("\u20B9").flatMap((part, i) =>
+        i === 0 ? [part] : [<span key={i} className="font-[Georgia,serif] leading-none">{"\u20B9"}</span>, part],
+    );
 
 /* The book facts and store links come from Vlozi ("Book"). */
 const formatsOf = (book: Book) => [
     {
         name: "Paperback",
-        note: `${book.pages} pages. Printed price ${book.mrp}; stores often sell it for less.`,
+        note: withRupee(`${book.pages} pages. Printed price ${book.mrp}; stores often sell it for less.`),
         stores: [
             { label: "Buy on Amazon", href: book.amazonPaperbackUrl, primary: true },
             { label: `Buy from ${book.publisherStoreName}`, href: book.publisherStoreUrl, primary: false },

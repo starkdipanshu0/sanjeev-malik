@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import AboutHero from "@/components/about/AboutHero";
 import AboutDescription from "@/components/about/AboutDescription";
 import Visions from "@/components/about/Visions";
@@ -9,7 +10,7 @@ import { getAboutPage, getMilestones } from "@/lib/content";
  * "Site settings") and read when the site is built. */
 export async function generateMetadata(): Promise<Metadata> {
     const about = await getAboutPage();
-    return { title: "About", description: about.seoDescription, alternates: { canonical: "/about" } };
+    return pageMetadata({ title: "About", description: about.seoDescription, path: "/about", image: "about" });
 }
 
 export default async function AboutPage() {

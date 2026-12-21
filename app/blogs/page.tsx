@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { getAllPosts } from "@/lib/blog";
 import { SeriesList } from "@/components/articles/SeriesList";
 import { BuyPanel } from "@/components/BuyPanel";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
     title: "Blog",
     description:
         "Essays by Lt Col Sanjeev Malik on focus, discipline and resilience: the ideas behind The Graphene Mentality, written as a series.",
-    alternates: { canonical: "/blogs" },
-};
+    path: "/blogs",
+});
 
 export default async function BlogsPage() {
     const articles = await getAllPosts();

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import BookHero from "@/components/book/BookHero";
 import BookSynopsis from "@/components/book/BookSynopsis";
 import ChapterWalkthrough from "@/components/book/ChapterWalkthrough";
@@ -11,7 +12,7 @@ import { getBook, getBookPage, type Book } from "@/lib/content";
  * when the site is built. */
 export async function generateMetadata(): Promise<Metadata> {
     const page = await getBookPage();
-    return { title: "The book", description: page.seoDescription, alternates: { canonical: "/book" } };
+    return pageMetadata({ title: "The book", description: page.seoDescription, path: "/book", image: "book" });
 }
 
 /* Structured data so search engines can show the book with its author,
