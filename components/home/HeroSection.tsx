@@ -6,6 +6,7 @@ import Link from "next/link";
 import { GrapheneField } from "@/components/GrapheneField";
 import { RichText } from "@/components/RichText";
 import type { Book, HomePage } from "@/lib/content";
+import { SIGNUP_OPEN } from "@/lib/constants";
 
 /* The book lying on a sheet of graphene. The headline is the book's own
  * tagline, set in the cover's condensed capitals with the same worn, speckled
@@ -68,12 +69,14 @@ const HeroSection = ({ hero, book }: { hero: HomePage["hero"]; book: Book }) => 
                         >
                             {hero.buyButton}
                         </a>
-                        <Link
-                            href="/book#free-chapter"
-                            className="ui inline-flex h-14 items-center justify-center rounded-sm border border-graphite/30 px-7 text-[1.25rem] text-graphite transition-colors hover:border-graphite"
-                        >
-                            {hero.chapterButton}
-                        </Link>
+                        {SIGNUP_OPEN.chapter && (
+                            <Link
+                                href="/book#free-chapter"
+                                className="ui inline-flex h-14 items-center justify-center rounded-sm border border-graphite/30 px-7 text-[1.25rem] text-graphite transition-colors hover:border-graphite"
+                            >
+                                {hero.chapterButton}
+                            </Link>
+                        )}
                     </div>
 
                     <p className="mt-5 max-w-[34rem] text-[0.95rem] text-lead">

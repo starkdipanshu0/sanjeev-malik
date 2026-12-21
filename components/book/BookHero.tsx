@@ -1,6 +1,7 @@
 import { BookCover } from "@/components/BookCover";
 import { RichText } from "@/components/RichText";
 import { getBook, type BookPage } from "@/lib/content";
+import { SIGNUP_OPEN } from "@/lib/constants";
 
 /* The cover lies on a still, pencilled lattice. (The interactive sheet is
  * kept for the home page; it is the site's one moving moment.) Title and store
@@ -50,7 +51,10 @@ const BookHero = async ({ hero }: { hero: BookPage["hero"] }) => {
                             {hero.kindleButton}
                         </a>
                     </div>
-                    <RichText html={hero.notSureHtml} className="mt-5 text-[0.95rem] text-lead [&_a]:link" />
+                    {/* Points at the free chapter, so it waits for that form. */}
+                    {SIGNUP_OPEN.chapter && (
+                        <RichText html={hero.notSureHtml} className="mt-5 text-[0.95rem] text-lead [&_a]:link" />
+                    )}
                 </div>
             </div>
         </section>

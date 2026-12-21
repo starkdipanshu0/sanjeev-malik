@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import Link from "next/link";
 import { HONEYPOT_FIELD, subscribe, VloziError, type SignupSource } from "@/lib/vlozi";
 import { cn } from "@/lib/utils";
 
@@ -15,10 +16,21 @@ interface SignupFormProps {
 
 type Status = "idle" | "working" | "sent" | "error";
 
-/* Vlozi emails a confirmation link first, so nobody joins the list without asking. */
-const DONE_COPY: Record<SignupSource, string> = {
+/* Vlozi emails a confirmation link first, so nobody joins the list without
+ * asking. Someone already on the list gets no new email (Vlozi never re-mails a
+ * confirmed address, and answers the same either way), so the chapter message
+ * also links them straight to it. */
+const DONE_COPY: Record<SignupSource, React.ReactNode> = {
     newsletter: "Almost there: check your inbox and click the link to confirm.",
-    chapter: "Check your inbox: confirm your email and chapter 1 opens straight away.",
+    chapter: (
+        <>
+            Check your inbox: confirm your email and chapter 1 opens straight away. Already subscribed?{" "}
+            <Link href="/welcome" className="underline underline-offset-4">
+                Get your chapter here
+            </Link>
+            .
+        </>
+    ),
 };
 
 /* The one email form used across the site (hero, book page, blog sidebar,

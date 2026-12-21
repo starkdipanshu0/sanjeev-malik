@@ -1,8 +1,11 @@
 import { SignupForm } from "@/components/SignupForm";
+import { SIGNUP_OPEN } from "@/lib/constants";
 import type { BookPage } from "@/lib/content";
 
-/* The text comes from Vlozi ("Book page"). */
+/* The text comes from Vlozi ("Book page"). Hidden until the chapter signup
+ * form exists (SIGNUP_OPEN). */
 const FreeChapterSignup = ({ chapter }: { chapter: BookPage["freeChapter"] }) => {
+    if (!SIGNUP_OPEN.chapter) return null;
     return (
         <section id="free-chapter" aria-labelledby="free-chapter-title" className="on-dark scroll-mt-20 bg-graphite text-paper">
             <div className="shell grid gap-y-10 section-y lg:grid-cols-12 lg:gap-x-10">

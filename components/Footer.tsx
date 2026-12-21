@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { SignupForm } from "@/components/SignupForm";
 import { getSiteSettings } from "@/lib/content";
+import { SIGNUP_OPEN } from "@/lib/constants";
 
 const SITE = [
     { label: "The book", href: "/book" },
@@ -21,6 +22,7 @@ const Footer = async () => {
     return (
         <footer className="on-dark bg-graphite text-paper">
             <div className="shell grid gap-12 py-16 md:py-20 lg:grid-cols-12 lg:gap-10">
+                {SIGNUP_OPEN.newsletter && (
                 <div className="lg:col-span-5">
                     <h2 className="display text-[2.75rem] md:text-[3.5rem]">{site.newsletter.heading}</h2>
                     <p className="mt-4 max-w-md text-paper/75">
@@ -28,8 +30,10 @@ const Footer = async () => {
                     </p>
                     <SignupForm kind="newsletter" action={site.newsletter.button} onDark className="mt-6 max-w-md" />
                 </div>
+                )}
 
-                <div className="grid grid-cols-2 gap-8 sm:grid-cols-[1fr_1fr_auto] lg:col-span-7">
+                {/* Beside the signup when it is shown, from the left edge when it isn't. */}
+                <div className={`grid grid-cols-2 gap-8 sm:grid-cols-[1fr_1fr_auto] lg:col-span-7 ${SIGNUP_OPEN.newsletter ? "lg:col-start-6" : ""}`}>
                     <nav aria-label="Footer">
                         <h3 className="ui text-[0.95rem] text-paper/50">Site</h3>
                         <ul className="mt-4 space-y-2.5">

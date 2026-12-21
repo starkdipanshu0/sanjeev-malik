@@ -25,10 +25,19 @@ export const VLOZI_COLLECTIONS = {
 export const VLOZI_FORMS = {
     /* Footer "Subscribe". */
     newsletterSignup: "",
-    /* /book "Send me chapter 1". Same list, tagged so the author can see where people came from. */
+    /* /book "Send me chapter 1". Same list, tagged so the author can see where people came from.
+     * Fill in only once the real chapter 1 PDF is in public/downloads (it is a placeholder now). */
     chapterSignup: "",
     /* Home page "Reserve my spot" for the Sunday session. */
     sessionRequest: "form_5af96011-fedc-48e6-8817-0c337dfadf1c",
+} as const;
+
+/* A signup form is shown only once its id is filled in above. Until then the
+ * form, and every link to it, stays off the site: an empty id would only ever
+ * answer "not found". */
+export const SIGNUP_OPEN = {
+    newsletter: VLOZI_FORMS.newsletterSignup.length > 0,
+    chapter: VLOZI_FORMS.chapterSignup.length > 0,
 } as const;
 
 /* The free first chapter. Every reader who confirms their email lands on
