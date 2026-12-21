@@ -1,16 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+
+// The page's origin never changes while it is open, so there is nothing to subscribe to.
+const subscribeToNothing = () => () => {};
 
 /* Share links for one post. The URL is built in the browser so it is right on
- * any host without configuring a base URL. */
+ * any host without configuring a base URL. While the page is pre-rendered
+ * there is no origin yet, so the URL is empty until the browser takes over. */
 export const useShareTargets = (title: string, slug: string) => {
-    const [url, setUrl] = useState("");
+    const origin = useSyncExternalStore(
+        subscribeToNothing,
+        () => window.location.origin,
+        () => ""
+    );
+    const url = origin ? `${origin}/blogs/${slug}` : "";
     const [copied, setCopied] = useState(false);
-
-    useEffect(() => {
-        setUrl(`${window.location.origin}/blogs/${slug}`);
-    }, [slug]);
 
     useEffect(() => {
         if (!copied) return;
