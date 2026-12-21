@@ -139,13 +139,13 @@ const SessionsSection = ({ sessions, contact }: { sessions: HomePage["sessions"]
                     </div>
                     <div>
                         <label htmlFor="s-phone" className={LABEL}>
-                            Phone <span className="text-lead/70">(optional)</span>
+                            Phone <span className="text-lead/85">(optional)</span>
                         </label>
                         <input id="s-phone" name="phone" type="tel" autoComplete="tel" className={`${FIELD} h-12`} />
                     </div>
                     <div className="sm:col-span-2">
                         <label htmlFor="s-message" className={LABEL}>
-                            What would you like to work on? <span className="text-lead/70">(optional)</span>
+                            What would you like to work on? <span className="text-lead/85">(optional)</span>
                         </label>
                         <textarea id="s-message" name="message" rows={3} className={`${FIELD} resize-y py-3`} />
                     </div>

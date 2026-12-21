@@ -32,7 +32,7 @@ const ChapterWalkthrough = ({ contents }: { contents: BookPage["contents"] }) =>
                                         key={chapter.number}
                                         className="grid grid-cols-[3rem_1fr] gap-x-4 border-b border-rule py-6 first:pt-1 md:grid-cols-[4rem_1fr]"
                                     >
-                                        <span className="display text-[2rem] leading-none text-lead/60 tabular-nums md:text-[2.5rem]">
+                                        <span className="display text-[2rem] leading-none text-lead/75 tabular-nums md:text-[2.5rem]">
                                             {chapter.number}
                                         </span>
                                         <div>

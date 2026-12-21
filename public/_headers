@@ -1,0 +1,23 @@
+# Response headers for Cloudflare's static hosting (read at deploy, not served).
+
+# Next's build files carry a content hash in their names, so a changed file
+# always gets a new name: they can be cached for a year.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Phone-sized copies of the site's photos (see scripts/build-images.mjs).
+# Their names don't change when a photo is replaced, so cache for a day only.
+/_img/*
+  Cache-Control: public, max-age=86400
+
+# HTML and the .txt page data keep the default (always revalidate), so a
+# Vlozi publish shows up as soon as the rebuild finishes.
+
+# Security headers on every response.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()

@@ -30,8 +30,9 @@ const literata = Literata({
 // lets Next resolve the relative OG image path to an absolute URL, which
 // social platforms require.
 
+// Kept under ~155 characters so search results show it whole.
 const description =
-  "Lt Col Sanjeev Malik - Indian Army doctor, Special Forces veteran and gold medallist for India. Author of The Graphene Mentality, a practical guide to building focus, discipline and mental resilience.";
+  "Lt Col Sanjeev Malik: Army doctor, Special Forces veteran and gold medallist for India. Author of The Graphene Mentality, a guide to mental resilience.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
