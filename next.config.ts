@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import imageWidths from "./lib/image-widths.json";
 
 const nextConfig: NextConfig = {
   // Build a fully static site into ./out, served by Cloudflare (see wrangler.jsonc).
@@ -9,8 +10,13 @@ const nextConfig: NextConfig = {
     root: __dirname,
   },
   images: {
-    // A static export has no server to resize images, so files are served as they are.
-    unoptimized: true,
+    // A static export has no server to resize images. scripts/build-images.mjs
+    // writes WebP copies of the site's photos at these widths, and the loader
+    // points srcset at them; full URLs (Vlozi uploads) pass through as they are.
+    loader: "custom",
+    loaderFile: "./lib/image-loader.ts",
+    deviceSizes: imageWidths.deviceSizes,
+    imageSizes: imageWidths.imageSizes,
     remotePatterns: [
       {
         protocol: 'https',
