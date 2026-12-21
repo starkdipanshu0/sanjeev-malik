@@ -23,10 +23,11 @@ export const VLOZI_COLLECTIONS = {
 /* The author's Vlozi workspace: the signup forms and form the site posts to.
  * Public ids, safe in page source. */
 export const VLOZI_FORMS = {
-    /* Footer "Subscribe". */
-    newsletterSignup: "",
+    /* Footer "Subscribe" (Vlozi signup form "Website footer", tag newsletter). */
+    newsletterSignup: "nlf_38671b51-e7cb-4b06-b35a-78f80d048ac2",
     /* /book "Send me chapter 1". Same list, tagged so the author can see where people came from.
-     * Fill in only once the real chapter 1 PDF is in public/downloads (it is a placeholder now). */
+     * Its Vlozi form ("Book page: chapter 1", tag chapter-1) is nlf_822a7ebe-824f-4d59-8129-e983977b8a89.
+     * Fill it in only once the real chapter 1 PDF is in public/downloads (it is a placeholder now). */
     chapterSignup: "",
     /* Home page "Reserve my spot" for the Sunday session. */
     sessionRequest: "form_5af96011-fedc-48e6-8817-0c337dfadf1c",
