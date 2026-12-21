@@ -79,7 +79,7 @@ const Footer = async () => {
                     alt="Sanjeev Malik"
                     width={764}
                     height={147}
-                    className="h-7 w-auto invert"
+                    className="h-7 w-auto self-start invert sm:self-center"
                 />
                 <p className="text-[0.9rem] text-paper/55">
                     {`© ${new Date().getFullYear()} Sanjeev Malik. ${site.location}.`}
