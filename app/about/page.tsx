@@ -3,21 +3,23 @@ import AboutHero from "@/components/about/AboutHero";
 import AboutDescription from "@/components/about/AboutDescription";
 import Visions from "@/components/about/Visions";
 import AboutMilestones from "@/components/about/AboutMilestones";
+import { getAboutPage, getMilestones } from "@/lib/content";
 
-export const metadata: Metadata = {
-    title: "About",
-    description:
-        "Lt Col (Dr) Sanjeev Malik: Indian Army Medical Corps doctor, Special Forces veteran, gold medallist for India at the World Medical and Health Games, and author of The Graphene Mentality.",
-    alternates: { canonical: "/about" },
-};
+/* Every word on this page is edited in Vlozi ("About page", "Milestones" and
+ * "Site settings") and read when the site is built. */
+export async function generateMetadata(): Promise<Metadata> {
+    const about = await getAboutPage();
+    return { title: "About", description: about.seoDescription, alternates: { canonical: "/about" } };
+}
 
-export default function AboutPage() {
+export default async function AboutPage() {
+    const [about, milestones] = await Promise.all([getAboutPage(), getMilestones()]);
     return (
         <>
-            <AboutHero />
-            <AboutDescription />
-            <Visions />
-            <AboutMilestones />
+            <AboutHero about={about} />
+            <AboutDescription story={about.story} />
+            <Visions about={about} />
+            <AboutMilestones heading={about.milestonesHeading} link={about.milestonesLink} milestones={milestones} />
         </>
     );
 }

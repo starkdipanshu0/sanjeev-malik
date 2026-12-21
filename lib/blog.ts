@@ -11,6 +11,8 @@
  * the last good site online, where a quiet fallback would publish a site
  * with an empty blog. */
 
+import { buildFetch } from "@/lib/build-fetch";
+
 const BASE_URL = process.env.VLOZI_BASE_URL ?? "https://api.vlozi.app";
 
 /* Posts are a series, read in the order they were written. */
@@ -56,7 +58,7 @@ function apiKey(): string {
 
 async function get<T>(path: string): Promise<T> {
     const url = `${BASE_URL}${path}`;
-    const res = await fetch(url, {
+    const res = await buildFetch(url, {
         headers: { Authorization: `Bearer ${apiKey()}`, Accept: "application/json" },
     });
     if (!res.ok) {

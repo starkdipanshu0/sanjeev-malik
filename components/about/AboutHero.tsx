@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { getSiteSettings } from "@/lib/content";
+import { RichText } from "@/components/RichText";
+import { getSiteSettings, type AboutPage } from "@/lib/content";
 
 
 /* The portrait is shown whole, in its own landscape shape (1600 x 1230), so
@@ -8,9 +9,9 @@ import { getSiteSettings } from "@/lib/content";
  * after the name; on wide screens the photo spans both rows and the intro sits
  * level with its bottom edge. Where the text column is the taller one (around
  * 1024px), the photo stretches to match it and crops a little at the sides.
- * The longer story follows in "My story". Social links and email come from
- * Vlozi ("Site settings"). */
-const AboutHero = async () => {
+ * The longer story follows in "My story". The text and photo come from Vlozi
+ * ("About page"); social links and email from "Site settings". */
+const AboutHero = async ({ about }: { about: AboutPage }) => {
     const site = await getSiteSettings();
     const elsewhere = [
         ...site.social.map((s) => ({ ...s, external: true })),
@@ -25,14 +26,14 @@ const AboutHero = async () => {
                         <span className="block">Malik</span>
                     </h1>
                     <p className="headline mt-4 max-w-[16ch] text-[1.75rem] leading-[1.1] text-lead md:text-[2.25rem]">
-                        Army doctor, endurance runner, author
+                        {about.tagline}
                     </p>
                 </div>
 
                 <div className="relative aspect-[1600/1230] w-full overflow-hidden bg-shade lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 lg:h-full lg:max-h-[calc(100svh-9rem)]">
                     <Image
-                        src="/images/homeauther.jpeg"
-                        alt="Sanjeev Malik smiling, in a black T-shirt printed with the words The Graphene"
+                        src={about.portrait}
+                        alt={about.portraitAlt}
                         fill
                         priority
                         sizes="(min-width: 82rem) 43rem, (min-width: 1024px) 55vw, 100vw"
@@ -41,12 +42,10 @@ const AboutHero = async () => {
                 </div>
 
                 <div className="lg:col-span-5 lg:row-start-2 lg:self-end lg:pt-6">
-                    <p className="max-w-[32rem] text-[1.125rem] leading-relaxed text-lead">
-                        I&rsquo;m a doctor in the Indian Army Medical Corps and have served with the Special Forces.
-                        I&rsquo;ve won gold for India at the World Medical and Health Games, and I wrote{" "}
-                        <em className="text-graphite">The Graphene Mentality</em> about the mindset that carried me
-                        through both.
-                    </p>
+                    <RichText
+                        html={about.introHtml}
+                        className="max-w-[32rem] text-[1.125rem] leading-relaxed text-lead [&_a]:link [&_em]:text-graphite"
+                    />
                     <ul aria-label="Find me on" className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-[1.05rem] sm:gap-x-6">
                         {elsewhere.map((item) => (
                             <li key={item.href}>

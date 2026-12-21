@@ -1,34 +1,10 @@
-import { PIB_RELEASES } from "@/lib/constants";
-import { getPress } from "@/lib/content";
+import { getPress, type AchievementsPage, type GamesResult } from "@/lib/content";
 
 /* Results from the Ministry of Defence releases on PIB, which each Games links
  * to first; the press coverage of the same results follows. The 2024 column
- * gives the category rather than a list of events, so nothing is invented. */
-const GAMES = [
-    {
-        year: "2023",
-        name: "42nd World Medical and Health Games",
-        where: "Colombia, November 2023",
-        golds: 5,
-        events: ["800m", "1500m", "3000m", "5000m", "Cross-country"],
-        note: null,
-        summary: "Five gold medals, at distances from 800m to cross-country.",
-        release: PIB_RELEASES.games2023,
-        sources: ["Outlook India", "The News Minute"],
-    },
-    {
-        year: "2024",
-        name: "43rd World Medical and Health Games",
-        where: "Saint-Tropez, France, 16 to 23 June 2024",
-        golds: 5,
-        events: [],
-        note: "Over‑35 category",
-        summary: "Five more gold medals.",
-        release: PIB_RELEASES.games2024,
-        sources: ["The Daily Pioneer"],
-    },
-];
-
+ * gives the category rather than a list of events, so nothing is invented.
+ * The results come from Vlozi ("Games results"), the headings from
+ * "Achievements page". */
 /* One medal's slot: wide enough for its label, narrow enough that five fit a phone. */
 const SLOT = "flex w-16 shrink-0 flex-col items-center sm:w-[4.5rem]";
 
@@ -40,23 +16,25 @@ const Mark = () => (
 );
 
 /* "Also reported by" links come from Vlozi ("Press coverage"), matched by outlet name. */
-const HistoricVictory = async () => {
+const HistoricVictory = async ({ page, games: results }: { page: AchievementsPage; games: GamesResult[] }) => {
     const press = await getPress();
     return (
         <section aria-labelledby="track-title" className="border-y border-rule bg-sheet">
             <div className="shell section-y">
                 <div className="grid gap-y-4 lg:grid-cols-12 lg:items-end lg:gap-x-10">
                     <h2 id="track-title" className="display title-section text-graphite lg:col-span-5">
-                        On the track
+                        {page.trackHeading}
                     </h2>
                     <p className="max-w-[30rem] text-[1.125rem] text-lead lg:col-span-7 lg:pb-2">
-                        Representing India in international competition since 2010.
+                        {page.trackIntro}
                     </p>
                 </div>
 
                 {/* The two Games side by side so the years compare at a glance. */}
                 <ol className="mt-12 grid border-t border-graphite md:grid-cols-2">
-                    {GAMES.map((games, i) => (
+                    {results.map((games, i) => {
+                        const reports = press.filter((p) => games.pressOutlets.includes(p.outlet));
+                        return (
                         <li
                             key={games.year}
                             className={
@@ -115,22 +93,25 @@ const HistoricVictory = async () => {
                                     title={games.release.title}
                                     className="link text-graphite"
                                 >
-                                    Ministry of Defence release on PIB
+                                    {page.releaseLinkText}
                                 </a>
                             </p>
-                            <p className="mt-1 text-[0.95rem] text-lead">
-                                Also reported by{" "}
-                                {press.filter((p) => games.sources.includes(p.outlet)).map((s, n, all) => (
-                                    <span key={s.href}>
-                                        <a href={s.href} target="_blank" rel="noopener noreferrer" className="link">
-                                            {s.outlet}
-                                        </a>
-                                        {n < all.length - 2 ? ", " : n === all.length - 2 ? " and " : "."}
-                                    </span>
-                                ))}
-                            </p>
+                            {reports.length > 0 && (
+                                <p className="mt-1 text-[0.95rem] text-lead">
+                                    {page.alsoReportedBy}{" "}
+                                    {reports.map((s, n, all) => (
+                                        <span key={s.href}>
+                                            <a href={s.href} target="_blank" rel="noopener noreferrer" className="link">
+                                                {s.outlet}
+                                            </a>
+                                            {n < all.length - 2 ? ", " : n === all.length - 2 ? " and " : "."}
+                                        </span>
+                                    ))}
+                                </p>
+                            )}
                         </li>
-                    ))}
+                        );
+                    })}
                 </ol>
             </div>
         </section>

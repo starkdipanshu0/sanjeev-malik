@@ -4,6 +4,7 @@
  * field left empty, stops the build with a message saying which, so a broken
  * page is never published; the live site keeps its last good version. */
 
+import { buildFetch } from "@/lib/build-fetch";
 import { VLOZI_COLLECTIONS } from "@/lib/constants";
 
 const BASE_URL = process.env.VLOZI_BASE_URL ?? "https://api.vlozi.app";
@@ -14,7 +15,7 @@ async function readEntries(collectionId: string, label: string): Promise<Data[]>
     const all: Data[] = [];
     for (let page = 1; ; page++) {
         const url = `${BASE_URL}/collections/c/${collectionId}/entries?page=${page}&limit=100`;
-        const res = await fetch(url, { headers: { Accept: "application/json" } });
+        const res = await buildFetch(url, { headers: { Accept: "application/json" } });
         if (!res.ok) {
             throw new Error(`Vlozi "${label}" (${collectionId}) could not be read: HTTP ${res.status} from ${url}`);
         }
@@ -80,6 +81,8 @@ export type SiteSettings = {
     phone: string;
     phoneHref: string;
     social: { label: string; href: string }[];
+    newsletter: { heading: string; text: string; button: string };
+    location: string;
 };
 
 export async function getSiteSettings(): Promise<SiteSettings> {
@@ -96,6 +99,12 @@ export async function getSiteSettings(): Promise<SiteSettings> {
         phone,
         phoneHref: `tel:${phone.replace(/[^\d+]/g, "")}`,
         social,
+        newsletter: {
+            heading: text(d, "newsletterHeading", where),
+            text: text(d, "newsletterText", where),
+            button: text(d, "newsletterButton", where),
+        },
+        location: text(d, "location", where),
     };
 }
 
@@ -227,4 +236,183 @@ export async function getHomePage() {
             sent: text(d, "sessionsSent", where),
         },
     };
+}
+
+/* A list of one-line items (a group with a single "line" field). */
+const lines = (data: Data, key: string, where: string) =>
+    list(data, key, where).map((item, i) => text(item, "line", `${where}, ${key} ${i + 1}`));
+
+/* ---------- About page ---------- */
+
+export type AboutPage = Awaited<ReturnType<typeof getAboutPage>>;
+
+export async function getAboutPage() {
+    const where = "About page";
+    const d = await single(VLOZI_COLLECTIONS.about, where);
+    return {
+        seoDescription: text(d, "seoDescription", where),
+        tagline: text(d, "tagline", where),
+        portrait: image(d, "portrait", where),
+        portraitAlt: text(d, "portraitAlt", where),
+        introHtml: text(d, "intro", where),
+        story: {
+            heading: text(d, "storyHeading", where),
+            leadHtml: text(d, "storyLead", where),
+            before: paragraphs(text(d, "storyBefore", where)),
+            mindset: lines(d, "mindset", where),
+            afterHtml: text(d, "storyAfter", where),
+        },
+        visionHeading: text(d, "visionHeading", where),
+        vision: text(d, "vision", where),
+        missionHeading: text(d, "missionHeading", where),
+        mission: text(d, "mission", where),
+        milestonesHeading: text(d, "milestonesHeading", where),
+        milestonesLink: text(d, "milestonesLink", where),
+    };
+}
+
+export type Milestone = { year: string; text: string };
+
+export async function getMilestones(): Promise<Milestone[]> {
+    const rows = await entries(VLOZI_COLLECTIONS.milestones, "Milestones");
+    return rows.map((d, i) => {
+        const where = `Milestones, item ${i + 1}`;
+        return { year: text(d, "year", where), text: text(d, "text", where) };
+    });
+}
+
+/* ---------- Book page ---------- */
+
+export type BookPage = Awaited<ReturnType<typeof getBookPage>>;
+
+export async function getBookPage() {
+    const where = "Book page";
+    const d = await single(VLOZI_COLLECTIONS.bookPage, where);
+    return {
+        seoDescription: text(d, "seoDescription", where),
+        hero: {
+            byline: text(d, "byline", where),
+            question: text(d, "question", where),
+            intro: text(d, "intro", where),
+            paperbackButton: text(d, "paperbackButton", where),
+            kindleButton: text(d, "kindleButton", where),
+            notSureHtml: text(d, "notSure", where),
+        },
+        why: {
+            heading: text(d, "whyHeading", where),
+            lead: text(d, "whyLead", where),
+            beforeHtml: text(d, "whyBefore", where),
+            outcomes: lines(d, "outcomes", where),
+            after: paragraphs(text(d, "whyAfter", where)),
+            closing: text(d, "whyClosing", where),
+        },
+        contents: {
+            heading: text(d, "contentsHeading", where),
+            intro: text(d, "contentsIntro", where),
+            parts: list(d, "parts", where).map((p, i) => {
+                const at = `${where}, part ${i + 1}`;
+                return {
+                    numeral: text(p, "numeral", at),
+                    title: text(p, "title", at),
+                    chapters: list(p, "chapters", at).map((c, n) => {
+                        const ch = `${at}, chapter ${n + 1}`;
+                        return {
+                            number: text(c, "number", ch),
+                            step: optionalText(c, "step"),
+                            title: text(c, "title", ch),
+                            description: text(c, "description", ch),
+                            highlight: text(c, "highlight", ch),
+                        };
+                    }),
+                };
+            }),
+        },
+        freeChapter: {
+            heading: text(d, "chapterHeading", where),
+            text: text(d, "chapterText", where),
+            note: text(d, "chapterNote", where),
+            button: text(d, "chapterButton", where),
+        },
+    };
+}
+
+/* ---------- Achievements page ---------- */
+
+export type AchievementsPage = Awaited<ReturnType<typeof getAchievementsPage>>;
+
+export async function getAchievementsPage() {
+    const where = "Achievements page";
+    const d = await single(VLOZI_COLLECTIONS.achievements, where);
+    return {
+        seoDescription: text(d, "seoDescription", where),
+        headline: text(d, "headline", where),
+        photo: image(d, "photo", where),
+        photoAlt: text(d, "photoAlt", where),
+        caption: text(d, "caption", where),
+        captionLink: {
+            text: text(d, "captionLinkText", where),
+            href: text(d, "captionLinkUrl", where),
+            title: text(d, "captionLinkTitle", where),
+        },
+        trackHeading: text(d, "trackHeading", where),
+        trackIntro: text(d, "trackIntro", where),
+        releaseLinkText: text(d, "releaseLinkText", where),
+        alsoReportedBy: text(d, "alsoReportedBy", where),
+        honoursHeading: text(d, "honoursHeading", where),
+        pressHeading: text(d, "pressHeading", where),
+        buyHeading: text(d, "buyHeading", where),
+    };
+}
+
+const tags = (data: Data, key: string) =>
+    Array.isArray(data[key]) ? (data[key] as unknown[]).filter((v): v is string => typeof v === "string" && v.trim() !== "") : [];
+
+export type GamesResult = Awaited<ReturnType<typeof getGames>>[number];
+
+export async function getGames() {
+    const rows = await entries(VLOZI_COLLECTIONS.games, "Games results");
+    return rows.map((d, i) => {
+        const where = `Games results, item ${i + 1}`;
+        return {
+            year: text(d, "year", where),
+            name: text(d, "name", where),
+            where: text(d, "where", where),
+            golds: Number(text(d, "golds", where)),
+            events: tags(d, "events"),
+            note: optionalText(d, "note"),
+            summary: text(d, "summary", where),
+            release: { href: text(d, "releaseUrl", where), title: text(d, "releaseTitle", where) },
+            pressOutlets: tags(d, "pressOutlets"),
+        };
+    });
+}
+
+export type HonourMedia =
+    | { kind: "photo"; src: string; alt: string; crop: "centre" | "top" }
+    | { kind: "video"; src: string; poster: string; label: string };
+export type Honour = { when?: string; title: string; text: string; media: HonourMedia };
+
+const fileUrl = (data: Data, key: string) => {
+    const v = data[key];
+    const src = typeof v === "string" ? v : (v as { url?: unknown } | null)?.url;
+    return typeof src === "string" && src.trim() !== "" ? src.trim() : undefined;
+};
+
+/* Each honour shows a photo or, failing that, a video. */
+export async function getHonours(): Promise<Honour[]> {
+    const rows = await entries(VLOZI_COLLECTIONS.honours, "Honours");
+    return rows.map((d, i) => {
+        const where = `Honours, item ${i + 1}`;
+        const video = fileUrl(d, "video");
+        const media: HonourMedia =
+            fileUrl(d, "photo") || !video
+                ? {
+                      kind: "photo",
+                      src: image(d, "photo", where),
+                      alt: text(d, "photoAlt", where),
+                      crop: optionalText(d, "crop") === "Near the top" ? "top" : "centre",
+                  }
+                : { kind: "video", src: video, poster: image(d, "videoPoster", where), label: text(d, "videoLabel", where) };
+        return { when: optionalText(d, "when"), title: text(d, "title", where), text: text(d, "text", where), media };
+    });
 }

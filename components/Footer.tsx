@@ -14,19 +14,19 @@ const SITE = [
 const linkClass =
     "text-paper/75 underline-offset-4 decoration-rose transition-colors hover:text-paper hover:underline";
 
-/* The site's single newsletter signup lives here, on every page. Contact
- * details and social links come from Vlozi ("Site settings"). */
+/* The site's single newsletter signup lives here, on every page. The text,
+ * contact details and social links come from Vlozi ("Site settings"). */
 const Footer = async () => {
     const site = await getSiteSettings();
     return (
         <footer className="on-dark bg-graphite text-paper">
             <div className="shell grid gap-12 py-16 md:py-20 lg:grid-cols-12 lg:gap-10">
                 <div className="lg:col-span-5">
-                    <h2 className="display text-[2.75rem] md:text-[3.5rem]">A letter a week</h2>
+                    <h2 className="display text-[2.75rem] md:text-[3.5rem]">{site.newsletter.heading}</h2>
                     <p className="mt-4 max-w-md text-paper/75">
-                        One idea on focus, discipline or resilience, written to be read in five minutes. Unsubscribe from any letter.
+                        {site.newsletter.text}
                     </p>
-                    <SignupForm kind="newsletter" action="Subscribe" onDark className="mt-6 max-w-md" />
+                    <SignupForm kind="newsletter" action={site.newsletter.button} onDark className="mt-6 max-w-md" />
                 </div>
 
                 <div className="grid grid-cols-2 gap-8 sm:grid-cols-[1fr_1fr_auto] lg:col-span-7">
@@ -78,7 +78,7 @@ const Footer = async () => {
                     className="h-7 w-auto invert"
                 />
                 <p className="text-[0.9rem] text-paper/55">
-                    © {new Date().getFullYear()} Sanjeev Malik. Lucknow, Uttar Pradesh.
+                    {`© ${new Date().getFullYear()} Sanjeev Malik. ${site.location}.`}
                 </p>
                 </div>
             </div>

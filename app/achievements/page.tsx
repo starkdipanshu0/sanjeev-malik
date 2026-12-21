@@ -4,24 +4,26 @@ import HistoricVictory from "@/components/achievements/HistoricVictory";
 import AchievementGallery from "@/components/achievements/AchievementGallery";
 import { PressSection } from "@/components/achievements/PressSection";
 import { BuyPanel } from "@/components/BuyPanel";
+import { getAchievementsPage, getGames, getHonours } from "@/lib/content";
 
-export const metadata: Metadata = {
-    title: "Achievements",
-    description:
-        "Five gold medals for India at the 2023 World Medical and Health Games in Colombia, five more in France in 2024, and the honours that followed for Lt Col Sanjeev Malik.",
-    alternates: { canonical: "/achievements" },
-};
+/* Every word on this page is edited in Vlozi ("Achievements page", "Games
+ * results", "Honours" and "Press coverage") and read when the site is built. */
+export async function generateMetadata(): Promise<Metadata> {
+    const page = await getAchievementsPage();
+    return { title: "Achievements", description: page.seoDescription, alternates: { canonical: "/achievements" } };
+}
 
-export default function AchievementsPage() {
+export default async function AchievementsPage() {
+    const [page, games, honours] = await Promise.all([getAchievementsPage(), getGames(), getHonours()]);
     return (
         <>
-            <AchievementHero />
-            <HistoricVictory />
-            <AchievementGallery />
+            <AchievementHero page={page} />
+            <HistoricVictory page={page} games={games} />
+            <AchievementGallery heading={page.honoursHeading} honours={honours} />
 
-            <PressSection />
+            <PressSection heading={page.pressHeading} />
 
-            <BuyPanel title="The mindset behind the medals" />
+            <BuyPanel title={page.buyHeading} />
         </>
     );
 }

@@ -12,6 +12,12 @@ export const VLOZI_COLLECTIONS = {
     press: "col_dd592207-9a28-4b5c-81fa-4241ffcb8f35",
     endorsements: "col_35da67f2-f57c-46de-8b3d-3c1bf0aec477",
     home: "col_3152699e-630d-4f3f-a477-445ac1232b14",
+    about: "col_7f8af6e5-6b44-4f33-a071-8511527c6e84",
+    milestones: "col_6013a3e0-ba62-4616-a90d-ab450b803ac2",
+    bookPage: "col_2822c2f3-ad54-42c3-a183-faa210ac98bb",
+    achievements: "col_5f9b7fec-86f9-401a-8f44-d013971443fd",
+    games: "col_2e7519fc-acfd-4fe2-b40d-3fed150dc5e2",
+    honours: "col_3d6f14f9-63be-48bb-afa8-da7196c0651b",
 } as const;
 
 /* The author's Vlozi workspace: the signup forms and form the site posts to.
@@ -28,17 +34,3 @@ export const VLOZI_FORMS = {
 /* The free first chapter. Every reader who confirms their email lands on
  * /welcome (set in Vlozi as the page after confirming), which links to it. */
 export const CHAPTER_ONE_PDF = "/downloads/the-graphene-mentality-chapter-1.pdf";
-
-/* The Ministry of Defence's own announcements of the results, published by
- * the Press Information Bureau. These are the primary source for the medals;
- * the press coverage (in Vlozi) reports the same results. */
-export const PIB_RELEASES = {
-    games2023: {
-        title: "Army Medical Corps Officer Lt Col Sanjeev Malik creates history, clinches five gold medals in World Medicine and Health Games in Colombia",
-        href: "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=1976749",
-    },
-    games2024: {
-        title: "Four AFMS Officers create history in 43rd World Medical & Health Games in Saint-Tropez, France",
-        href: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2028114",
-    },
-} as const;

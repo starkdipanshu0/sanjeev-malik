@@ -5,14 +5,14 @@ import ChapterWalkthrough from "@/components/book/ChapterWalkthrough";
 import FreeChapterSignup from "@/components/book/FreeChapterSignup";
 import { BuyPanel } from "@/components/BuyPanel";
 import { SITE_URL } from "@/lib/constants";
-import { getBook, type Book } from "@/lib/content";
+import { getBook, getBookPage, type Book } from "@/lib/content";
 
-export const metadata: Metadata = {
-    title: "The book",
-    description:
-        "The Graphene Mentality by Lt Col Sanjeev Malik: a practical guide to focus, discipline and resilience in the age of distraction. Contents, a free first chapter, and where to buy.",
-    alternates: { canonical: "/book" },
-};
+/* Every word on this page is edited in Vlozi ("Book page" and "Book") and read
+ * when the site is built. */
+export async function generateMetadata(): Promise<Metadata> {
+    const page = await getBookPage();
+    return { title: "The book", description: page.seoDescription, alternates: { canonical: "/book" } };
+}
 
 /* Structured data so search engines can show the book with its author,
  * publisher and ISBN. The facts come from Vlozi ("Book"). */
@@ -37,17 +37,17 @@ const bookJsonLd = (book: Book) => ({
 });
 
 export default async function BookPage() {
-    const book = await getBook();
+    const [book, page] = await Promise.all([getBook(), getBookPage()]);
     return (
         <>
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(bookJsonLd(book)) }}
             />
-            <BookHero />
-            <BookSynopsis />
-            <ChapterWalkthrough />
-            <FreeChapterSignup />
+            <BookHero hero={page.hero} />
+            <BookSynopsis why={page.why} />
+            <ChapterWalkthrough contents={page.contents} />
+            <FreeChapterSignup chapter={page.freeChapter} />
             <BuyPanel />
         </>
     );

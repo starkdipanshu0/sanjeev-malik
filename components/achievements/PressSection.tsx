@@ -12,14 +12,14 @@ const ExternalIcon = () => (
  * large type and says where the link goes. The home page shows the same
  * material in its own layout (PraiseSection), which this does not change.
  * The articles come from Vlozi ("Press coverage"). */
-export const PressSection = async () => {
+export const PressSection = async ({ heading }: { heading: string }) => {
     const press = await getPress();
     return (
         <section aria-labelledby="coverage-title">
             <div className="shell grid gap-y-12 section-y lg:grid-cols-12 lg:gap-x-10">
                 <div className="lg:col-span-5">
                     <h2 id="coverage-title" className="display title-section text-graphite">
-                        In the press
+                        {heading}
                     </h2>
                     <LaunchQuote compact className="mt-10 max-w-[30rem]" />
                 </div>

@@ -1,10 +1,11 @@
 import { BookCover } from "@/components/BookCover";
-import { getBook } from "@/lib/content";
+import { RichText } from "@/components/RichText";
+import { getBook, type BookPage } from "@/lib/content";
 
 /* The cover lies on a still, pencilled lattice. (The interactive sheet is
  * kept for the home page; it is the site's one moving moment.) Title and store
- * links come from Vlozi ("Book"). */
-const BookHero = async () => {
+ * links come from Vlozi ("Book"), the rest of the text from "Book page". */
+const BookHero = async ({ hero }: { hero: BookPage["hero"] }) => {
     const book = await getBook();
     return (
         <section className="border-b border-rule">
@@ -22,15 +23,13 @@ const BookHero = async () => {
                     <p className="headline mt-3 text-[1.75rem] text-lead md:text-[2.25rem] lg:text-[clamp(1.875rem,4.4svh,2.25rem)]">
                         {book.subtitle}
                     </p>
-                    <p className="ui mt-4 text-[1.125rem] text-graphite lg:mt-[clamp(0.75rem,2.2svh,1.25rem)]">By Lt Col Sanjeev Malik</p>
+                    <p className="ui mt-4 text-[1.125rem] text-graphite lg:mt-[clamp(0.75rem,2.2svh,1.25rem)]">{hero.byline}</p>
 
                     <p className="mt-8 max-w-[36rem] text-[1.25rem] leading-relaxed text-graphite lg:mt-[clamp(1rem,3.4svh,2rem)]">
-                        What if your breakthrough moment came not from a life coach or a guru, but from a pencil?
+                        {hero.question}
                     </p>
                     <p className="mt-4 max-w-[36rem] text-[1.125rem] leading-relaxed text-lead">
-                        An Army Medical Corps officer finds, in the graphite of an ordinary pencil, a model for a mind that is
-                        firm, flexible, resilient and bonded to the people around it. This book is the practical method that
-                        came out of it.
+                        {hero.intro}
                     </p>
 
                     <div className="mt-9 flex flex-col gap-3 sm:flex-row lg:mt-[clamp(1.25rem,3.8svh,2.25rem)]">
@@ -40,7 +39,7 @@ const BookHero = async () => {
                             rel="noopener noreferrer"
                             className="ui inline-flex h-14 items-center justify-center rounded-sm bg-beret px-7 text-[1.25rem] text-white transition-colors hover:bg-beret-deep"
                         >
-                            Buy the paperback
+                            {hero.paperbackButton}
                         </a>
                         <a
                             href={book.amazonKindleUrl}
@@ -48,14 +47,10 @@ const BookHero = async () => {
                             rel="noopener noreferrer"
                             className="ui inline-flex h-14 items-center justify-center rounded-sm border border-graphite/30 px-7 text-[1.25rem] text-graphite transition-colors hover:border-graphite"
                         >
-                            Buy for Kindle
+                            {hero.kindleButton}
                         </a>
                     </div>
-                    <p className="mt-5 text-[0.95rem] text-lead">
-                        Not sure yet?{" "}
-                        <a href="#free-chapter" className="link">Read chapter 1 free</a>, or see{" "}
-                        <a href="#contents" className="link">what&rsquo;s inside</a>.
-                    </p>
+                    <RichText html={hero.notSureHtml} className="mt-5 text-[0.95rem] text-lead [&_a]:link" />
                 </div>
             </div>
         </section>
